@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please use [private vulnerability reporting](https://github.com/BazMaster/workshop-flow/security/advisories/new), not a public issue. Describe the steps and what an attacker gains. This is a small project with one maintainer, so there is no promised answer time.
+Please do not put the details into a public issue. If this repository shows a [Report a vulnerability](https://github.com/BazMaster/workshop-flow/security) button, use it. If not, open an issue that says only "I found a security problem", and the maintainer will offer a private way. Describe the steps and what an attacker gains. This is a small project with one maintainer, so there is no promised answer time.
 
 Only the latest release gets fixes.
 
