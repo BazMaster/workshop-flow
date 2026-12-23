@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Access\AddPerson;
 use App\Orders\OrderChangedMeanwhile;
+use App\Workshop\EndDemo;
 use App\Workshop\FillDemo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withCommands([
         AddPerson::class,
         FillDemo::class,
+        EndDemo::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         // There is no sign-in page on the server, so guests get 401 instead of a redirect.

@@ -11,6 +11,9 @@ return [
     // Days when the workshop is closed besides weekends: "2026-12-25,2027-01-01".
     'holidays' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('WORKSHOP_HOLIDAYS', ''))))),
 
+    // Addresses of HTTPS proxies whose X-Forwarded-For is believed, separated by commas, or "*".
+    'trusted_proxies' => env('TRUSTED_PROXIES') ?: null,
+
     // One-click sign-in for demo people. Never turn it on where real data lives.
     'demo' => (bool) env('DEMO_MODE', false),
 

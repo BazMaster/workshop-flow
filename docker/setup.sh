@@ -20,4 +20,6 @@ php artisan migrate --force
 
 if [ "${DEMO_MODE:-false}" = "true" ]; then
     php artisan demo:fill
+else
+    php artisan demo:end
 fi

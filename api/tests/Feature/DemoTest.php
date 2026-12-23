@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use App\Access\Person;
+use App\Access\Role;
 use App\Orders\Order;
+use App\Workshop\DemoPeople;
+use Illuminate\Support\Facades\DB;
 
 test('the demo shows the main situations', function (string $day) {
     config(['workshop.demo' => true]);
@@ -46,3 +49,21 @@ test('demo data never goes to a real database', function (bool $demoMode, bool $
     $this->artisan('demo:fill --fresh')->assertFailed();
     expect(Order::query()->count())->toBe(0)->and(Person::query()->count())->toBe((int) $realPerson);
 })->with(['demo mode is off' => [false, false], 'a real person exists' => [true, true]]);
+
+test('turning the demo off signs demo people out, and only them', function () {
+    $demo = DemoPeople::create(Role::Manager);
+    DB::table('sessions')->insert(array_map(fn (Person $person) => [
+        'id' => "session-{$person->id}", 'user_id' => $person->id, 'payload' => '', 'last_activity' => 0,
+    ], [$demo, manager()]));
+
+    $this->artisan('demo:end')->assertSuccessful();
+
+    expect(DB::table('sessions')->pluck('user_id')->all())->toBe([manager()->id]);
+});
+
+test('a real person cannot be added while the demo is open', function () {
+    config(['workshop.demo' => true]);
+
+    $this->artisan('person:add', ['name' => 'Ana', 'email' => 'ana@example.test', 'role' => 'manager'])->assertFailed();
+    expect(Person::query()->count())->toBe(0);
+});

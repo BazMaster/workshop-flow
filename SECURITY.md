@@ -10,9 +10,9 @@ Only the latest release gets fixes.
 
 v0.1.0 is a prototype. It has not had an outside security review.
 
-- Set `DEMO_MODE=false`. In demo mode anybody who opens the page can enter as a manager.
+- Start with an empty database and `DEMO_MODE=false`. In demo mode anybody who opens the page can enter as a manager.
 - Set your own `DB_PASSWORD` before the first start.
-- Put it behind HTTPS and set `SESSION_SECURE_COOKIE=true`.
+- Put it behind an HTTPS proxy, and set `SESSION_SECURE_COOKIE=true` and `TRUSTED_PROXIES`. Without the second one, all people share one limit of sign-in attempts.
 - Set `REVERB_ALLOWED_ORIGINS` to the host name that people use.
 - Make backups of the `db` and `data` volumes. `data` holds the uploaded files and the generated secrets.
 
