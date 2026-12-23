@@ -101,7 +101,11 @@ function escape(event: KeyboardEvent) {
   if (event.key === 'Escape') stopDrag()
 }
 watch(dragDays, (now, before) => {
-  if (now !== 0 && before === 0) window.addEventListener('keydown', escape)
+  if (now !== 0 && before === 0) {
+    window.addEventListener('keydown', escape)
+    // The details would cover the place where the bar is going.
+    emit('leave')
+  }
   if (now === 0) window.removeEventListener('keydown', escape)
 })
 onUnmounted(() => window.removeEventListener('keydown', escape))
