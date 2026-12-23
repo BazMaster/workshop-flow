@@ -11,21 +11,20 @@ export interface Call {
 type Answer = { status?: number, data: unknown } | 'offline'
 
 /**
- * Replaces `$fetch`, so no test calls a server. Answers are given in the order of the writes;
+ * Replaces `fetch`, so no test calls a server. Answers are given in the order of the writes;
  * reads are answered by path.
  */
 export function fakeApi(options: { writes?: Answer[], reads?: Record<string, unknown> } = {}) {
   const calls: Call[] = []
   const writes = [...options.writes ?? []]
 
-  vi.stubGlobal('$fetch', async (path: string, request: { method: string, body?: Record<string, unknown> }) => {
-    calls.push({ method: request.method, path, body: request.body })
+  vi.stubGlobal('fetch', async (path: string, request: { method: string, body?: string }) => {
+    calls.push({ method: request.method, path, body: request.body ? JSON.parse(request.body) : undefined })
     const answer: Answer = request.method === 'GET'
       ? { data: options.reads?.[path] ?? { data: [] } }
       : writes.shift() ?? { status: 500, data: {} }
     if (answer === 'offline') throw new TypeError('fetch failed')
-    if ((answer.status ?? 200) >= 400) throw Object.assign(new Error('http'), { status: answer.status, data: answer.data })
-    return answer.data
+    return Response.json(answer.data, { status: answer.status ?? 200 })
   })
 
   return { calls, writes: () => calls.filter(call => call.method !== 'GET') }

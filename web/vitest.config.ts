@@ -18,6 +18,9 @@ export default defineConfig({
           name: 'app',
           include: ['tests/nuxt/**/*.test.ts'],
           environment: 'nuxt',
+          // Starting Nuxt takes long on a busy computer.
+          hookTimeout: 120_000,
+          testTimeout: 30_000,
           environmentOptions: { nuxt: { domEnvironment: 'happy-dom' } },
         },
       }),

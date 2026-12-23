@@ -9,14 +9,15 @@ afterEach(() => vi.unstubAllGlobals())
 
 it('a slow list answer does not replace a newer order', async () => {
   givenState([exampleOrder()])
-  const { promise, resolve: answer } = Promise.withResolvers<unknown>()
-  vi.stubGlobal('$fetch', () => promise)
-  const { loadList, accept, orders } = useOrders()
+  const { promise, resolve: answer } = Promise.withResolvers<Response>()
+  vi.stubGlobal('fetch', () => promise)
+  const { loadList, accept, orders, lists } = useOrders()
 
   const loading = loadList('active')
   accept(lateOrder())
-  answer({ data: [exampleOrder()] })
+  answer(Response.json({ data: [exampleOrder()] }))
   await loading
+  expect(lists.value.active).toEqual({ loading: false, loaded: true, error: null })
   expect(orders.value[1]?.version).toBe(5)
 })
 
@@ -28,12 +29,12 @@ it('marks the stages that a live update moved', () => {
 
 it('an answer for the previous person is thrown away after signing out', async () => {
   givenState([])
-  const { promise, resolve: answer } = Promise.withResolvers<unknown>()
-  vi.stubGlobal('$fetch', () => promise)
+  const { promise, resolve: answer } = Promise.withResolvers<Response>()
+  vi.stubGlobal('fetch', () => promise)
   const { loadList, orders } = useOrders()
   const loading = loadList('active')
   useSession().forgetPerson()
-  answer({ data: [exampleOrder()] })
+  answer(Response.json({ data: [exampleOrder()] }))
   await loading
   expect(orders.value).toEqual({})
 })
