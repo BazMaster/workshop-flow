@@ -106,8 +106,10 @@ test('only managers see the internal note, in the order, the list, the history a
         expect($answer)->toContain('Top secret');
     }
 
-    foreach ([designer()] as $person) {
+    foreach ([[designer(), 'Drawing'], [worker(), 'Cutting']] as [$person, $ownStage]) {
         $this->actingAs($person);
+        $stage = stage($order, $ownStage)->id;
+        $this->postJson("/api/stages/{$stage}/start", ['version' => 1])->assertConflict();
 
         foreach ($answers() as $answer) {
             expect($answer)->not->toContain('Top secret')->not->toContain('Discount agreed');

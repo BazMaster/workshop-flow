@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Workshop\Workshop;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -14,8 +15,14 @@ final class AddPerson extends Command
 
     protected $description = 'Add somebody who can sign in. The password is asked for, so it does not stay in the shell history.';
 
-    public function handle(): int
+    public function handle(Workshop $workshop): int
     {
+        if ($workshop->isDemo()) {
+            $this->error('DEMO_MODE is on: anybody can enter as a manager. Turn it off before you add real people.');
+
+            return self::FAILURE;
+        }
+
         $input = [
             'name' => $this->argument('name'),
             'email' => $this->argument('email'),

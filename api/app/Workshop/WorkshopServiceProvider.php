@@ -10,6 +10,7 @@ use App\Orders\Stage;
 use App\Orders\StagePolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,6 +22,13 @@ final class WorkshopServiceProvider extends ServiceProvider
     {
         // Loading in a loop, misspelled attributes and unfillable input are errors, not silent surprises, while developing.
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        /** @var string|null $proxies */
+        $proxies = config('workshop.trusted_proxies');
+
+        if ($proxies !== null) {
+            TrustProxies::at($proxies);
+        }
 
         Gate::policy(Order::class, OrderPolicy::class);
         Gate::policy(Stage::class, StagePolicy::class);

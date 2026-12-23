@@ -80,3 +80,12 @@ test('adding a person', function () {
         ->expectsQuestion('Password (10 characters or more)', 'short')
         ->assertFailed();
 });
+
+test('visitors of the demo do not use up the attempts of each other', function () {
+    config(['workshop.demo' => true]);
+    DemoPeople::create(Role::Worker);
+
+    foreach (range(1, 15) as $visitor) {
+        $this->postJson('/api/demo-session', ['role' => 'worker'])->assertOk();
+    }
+});
