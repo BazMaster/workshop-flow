@@ -6,8 +6,11 @@ import { createRefresher } from '~/utils/refresher'
 
 export type LiveState = 'off' | 'connecting' | 'live' | 'reconnecting'
 
+const RETRY_MS = 10_000
+
 /** One connection for the whole page. It is not reactive state, only a handle. */
 let echo: Echo<'reverb'> | null = null
+let retry: ReturnType<typeof setTimeout> | undefined
 
 export function useLive() {
   const state = useState<LiveState>('live-state', () => 'off')
@@ -42,22 +45,30 @@ export function useLive() {
 
     let wasLive = false
     echo.connector.onConnectionChange((status) => {
-      if (status === 'connected') {
-        state.value = 'live'
-        // Messages sent while the connection was down are lost, so ask for everything again.
-        if (wasLive) void refreshVisible()
-        wasLive = true
-      }
-      else {
-        state.value = wasLive || status !== 'connecting' ? 'reconnecting' : 'connecting'
-      }
+      // An open connection is not enough: messages come only after the channel is confirmed.
+      if (status === 'connected') return
+      state.value = wasLive || status !== 'connecting' ? 'reconnecting' : 'connecting'
     })
 
     const orderChanged = createRefresher({ heldVersion: id => orders.value[id]?.version, load: loadOrder })
-    echo.private('board').listen('.order.changed', orderChanged)
+    const board = echo.private('board')
+    board.listen('.order.changed', orderChanged)
+    board.subscribed(() => {
+      state.value = 'live'
+      wasLive = true
+      // Changes made before this moment sent no message to this page, so ask for everything again.
+      void refreshVisible()
+    })
+    board.error(() => {
+      // The library does not try again until the next connection.
+      state.value = 'reconnecting'
+      clearTimeout(retry)
+      retry = setTimeout(() => board.subscribe(), RETRY_MS)
+    })
   }
 
   function stop() {
+    clearTimeout(retry)
     echo?.disconnect()
     echo = null
     state.value = 'off'
