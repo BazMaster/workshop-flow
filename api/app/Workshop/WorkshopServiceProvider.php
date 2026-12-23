@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Workshop;
+
+use App\Orders\Order;
+use App\Orders\OrderPolicy;
+use App\Orders\Stage;
+use App\Orders\StagePolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+final class WorkshopServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        // Loading in a loop, misspelled attributes and unfillable input are errors, not silent surprises, while developing.
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        Gate::policy(Order::class, OrderPolicy::class);
+        Gate::policy(Stage::class, StagePolicy::class);
+
+        RateLimiter::for('sign-in', fn (Request $request) => [
+            Limit::perMinute(10)->by('email:'.$request->string('email')->lower().'|'.$request->ip()),
+            Limit::perMinute(60)->by('ip:'.$request->ip()),
+        ]);
+    }
+}
