@@ -285,7 +285,7 @@ fieldset {
 
 @media (max-width: 960px) {
   fieldset {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .name {
@@ -293,7 +293,12 @@ fieldset {
   }
 
   .tools {
-    justify-content: end;
+    padding-top: 0;
+    grid-column: 1 / -1;
+  }
+
+  .tools .button {
+    width: 48px;
   }
 
   .choices {

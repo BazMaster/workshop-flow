@@ -191,6 +191,7 @@ textarea {
   display: grid;
   align-content: start;
   gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .field > label,
