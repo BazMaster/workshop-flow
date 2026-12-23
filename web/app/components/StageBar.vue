@@ -2,13 +2,13 @@
 import type { Order } from '~/types/api'
 import { addDays, formatDayLong, formatSpan } from '~/utils/calendar'
 import { countDays, LOOK_LABELS, movedText, stageLook, TEAM_LABELS } from '~/utils/labels'
-import { DAY_WIDTH, LANE_HEIGHT, movableDay, nameFitsInside, proposalFor, spanBox, type DatedStage, type StageProposal } from '~/utils/timeline'
+import { DAY_WIDTH, LANE_HEIGHT, drawnBox, movableDay, nameFitsInside, proposalFor, type Axis, type DatedStage, type StageProposal } from '~/utils/timeline'
 
 const props = defineProps<{
   order: Order
   stage: DatedStage
   lane: number
-  axisStart: string
+  axis: Axis
   holidays: string[]
   tabbable: boolean
   follower: boolean
@@ -35,7 +35,7 @@ const proposal = computed(() => dragDays.value === 0
   : proposalFor(props.stage, addDays(movableDay(props.stage), dragDays.value), props.holidays))
 
 const box = computed(() => {
-  const { x, width } = spanBox(props.stage.start, props.stage.finish, props.axisStart)
+  const { x, width } = drawnBox(props.stage.start, props.stage.finish, props.axis)
   const shift = dragDays.value * DAY_WIDTH
   if (canDragEdge.value) return { x, width: Math.max(DAY_WIDTH, width + shift) }
   return { x: x + (proposal.value ? shift : 0), width }
