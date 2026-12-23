@@ -9,9 +9,14 @@ test('a worker cannot do the work of a manager, even with a direct request', asy
   // The interface does not offer it.
   await worker.goto(`/orders/${order.id}`)
   await expect(worker.getByRole('heading', { name: order.title })).toBeVisible()
-  await expect(worker.getByRole('link', { name: 'Edit' })).toHaveCount(0)
-  await expect(worker.getByRole('button', { name: 'Cancel' })).toHaveCount(0)
-  await expect(worker.getByText('Only for managers')).toHaveCount(0)
+  await manager.goto(`/orders/${order.id}`)
+  const forManagers = (page: typeof manager) => [
+    page.getByRole('link', { name: 'Change the plan' }),
+    page.getByRole('button', { name: 'Cancel the order' }),
+    page.getByText('Only for managers'),
+  ]
+  for (const item of forManagers(manager)) await expect(item).toBeVisible()
+  for (const item of forManagers(worker)) await expect(item).toHaveCount(0)
 
   // The server refuses it.
   const plan = { version: 1, title: 'Mine', customer: 'x', startDate: '2026-01-01', dueDate: '2030-01-01', stages: [{ key: 'a', name: 'A', team: 'shop', durationDays: 1, dependsOn: [] }] }

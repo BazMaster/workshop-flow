@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createOrder, enterAs, readOrder, uniqueTitle } from './helpers.js'
+import { callApi, createOrder, enterAs, readOrder, stageOf, uniqueTitle } from './helpers.js'
 
 test('two managers edit one order: the second sees a conflict and loses nothing', async ({ browser }) => {
   const first = await enterAs(browser, 'manager')
@@ -59,4 +59,28 @@ test('a new version of a file reaches the other window, and the old one stays', 
   const contents = await Promise.all(versions.map(async item => (await manager.request.get(`/api/file-versions/${item.id}/download`)).text()))
   expect(contents[0]).toContain('new')
   expect(contents[1]).toContain('old')
+})
+
+test('of ten changes at the same moment exactly one is saved', async ({ browser }) => {
+  const manager = await enterAs(browser, 'manager')
+  const order = await createOrder(manager, uniqueTitle('Crowded counter'))
+  const url = `/api/stages/${stageOf(order, 'Cutting').id}/hold`
+  const until = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+  const answers = await Promise.all(Array.from({ length: 10 }, (_, index) =>
+    callApi(manager, 'PUT', url, { version: 1, until, reason: `Reason ${index}` })))
+
+  const statuses = answers.map(answer => answer.status()).sort()
+  expect(statuses).toEqual([200, ...Array(9).fill(409)])
+  expect((await readOrder(manager, order.id)).version).toBe(2)
+})
+
+test('the files of the demo can be downloaded', async ({ browser }) => {
+  // They are written by another container, so this proves that files are on the shared volume.
+  const worker = await enterAs(browser, 'worker')
+  await worker.goto('/shop')
+  const download = worker.waitForEvent('download')
+  await worker.getByRole('link', { name: 'Counter drawing, version 2' }).first().click()
+  expect(await (await download).failure()).toBeNull()
+  expect((await download).suggestedFilename()).toBe('counter-lower-shelf.dxf')
 })
