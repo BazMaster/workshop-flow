@@ -9,3 +9,10 @@
 # Dependencies
 vendor/
 node_modules/
+
+# Build and test output
+.nuxt/
+.output/
+test-results/
+playwright-report/
+*.tsbuildinfo
