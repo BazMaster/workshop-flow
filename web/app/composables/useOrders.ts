@@ -62,9 +62,12 @@ export function useOrders() {
     return result
   }
 
-  /** After a lost connection or a new day: everything on the screen may be old. */
+  /**
+   * After a new connection or a new day: everything on the screen may be old. A list that is
+   * still loading is asked for again too, because its answer may be older than the connection.
+   */
   async function refreshVisible() {
-    const states = (Object.keys(lists.value) as OrderState[]).filter(state => lists.value[state]?.loaded)
+    const states = Object.keys(lists.value) as OrderState[]
     const open = openOrderId.value
     await Promise.all([...states.map(loadList), ...(open === null ? [] : [loadOrder(open)])])
   }
