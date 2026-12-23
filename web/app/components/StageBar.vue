@@ -2,7 +2,7 @@
 import type { Order } from '~/types/api'
 import { addDays, formatDayLong, formatSpan } from '~/utils/calendar'
 import { countDays, LOOK_LABELS, movedText, stageLook, TEAM_LABELS } from '~/utils/labels'
-import { DAY_WIDTH, labelWidth, LANE_HEIGHT, movableDay, proposalFor, spanBox, type DatedStage, type StageProposal } from '~/utils/timeline'
+import { DAY_WIDTH, LANE_HEIGHT, movableDay, nameFitsInside, proposalFor, spanBox, type DatedStage, type StageProposal } from '~/utils/timeline'
 
 const props = defineProps<{
   order: Order
@@ -10,8 +10,6 @@ const props = defineProps<{
   lane: number
   axisStart: string
   holidays: string[]
-  /** Free pixels to the right of the bar, for a name that does not fit inside. */
-  freeAfter: number
   tabbable: boolean
   follower: boolean
   moved: boolean
@@ -43,8 +41,7 @@ const box = computed(() => {
   return { x: x + (proposal.value ? shift : 0), width }
 })
 
-const nameFits = computed(() => labelWidth(props.stage.name) + (look.value === 'done' ? 34 : 16) <= box.value.width)
-const nameFitsAfter = computed(() => labelWidth(props.stage.name) + 12 <= props.freeAfter)
+const nameFits = computed(() => nameFitsInside(props.stage))
 
 const dragText = computed(() => {
   if (!proposal.value) return null
@@ -133,11 +130,7 @@ onUnmounted(() => window.removeEventListener('keydown', escape))
       v-if="look === 'done'"
       name="check"
     />
-    <span v-if="nameFits">{{ stage.name }}</span>
-    <span
-      v-else-if="nameFitsAfter"
-      class="after"
-    >{{ stage.name }}</span>
+    <span :class="nameFits ? 'inside' : 'after'">{{ stage.name }}</span>
     <span
       v-if="canDragEdge"
       class="edge"
@@ -156,8 +149,8 @@ onUnmounted(() => window.removeEventListener('keydown', escape))
   display: flex;
   height: 22px;
   align-items: center;
-  gap: 4px;
-  padding: 0 7px;
+  gap: 3px;
+  padding: 0 6px;
   border: 1.5px solid var(--team);
   border-radius: 4px;
   background: var(--surface);
@@ -228,11 +221,19 @@ onUnmounted(() => window.removeEventListener('keydown', escape))
   transition: none;
 }
 
+/* The name stays readable when the start of a long bar is scrolled away. */
+.inside {
+  position: sticky;
+  left: calc(var(--left) + 8px);
+}
+
 .after {
   position: absolute;
   left: calc(100% + 6px);
   color: var(--ink);
   font-weight: 450;
+  /* Keeps the name readable where it crosses the line of the due date. */
+  text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface);
 }
 
 /* The target is wider than the visible grip and reaches a little over the end of the bar. */

@@ -130,6 +130,7 @@ const tipStyle = computed(() => {
               v-for="day in axis.days"
               :key="day.day"
               :class="{ closed: day.closed, monday: day.monday, today: day.day === today }"
+              :style="{ width: `${DAY_WIDTH}px` }"
             >
               <span class="letter">{{ DAY_LETTERS[weekdayOf(day.day)] }}</span>
               <span class="number">{{ Number(day.day.slice(8)) }}</span>
@@ -295,7 +296,6 @@ const tipStyle = computed(() => {
 
 .days > div {
   display: grid;
-  width: 34px;
   height: 34px;
   flex: none;
   align-content: center;

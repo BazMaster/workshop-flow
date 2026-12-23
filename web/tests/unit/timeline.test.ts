@@ -109,3 +109,11 @@ describe('arrow keys', () => {
     expect(stageAfterKey(rows, 11, 'ArrowUp')).toBe(11)
   })
 })
+
+it('keeps the name of a short stage free from the next stage', () => {
+  const stages = datedStages([
+    stage({ id: 1, name: 'Installation', start: '2026-03-02', finish: '2026-03-02' }),
+    stage({ id: 2, name: 'Oil', start: '2026-03-03', finish: '2026-03-06', dependsOn: [1] }),
+  ])
+  expect(assignLanes(stages).get(2)).toBe(1)
+})
