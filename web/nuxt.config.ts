@@ -26,7 +26,11 @@ export default defineNuxtConfig({
       '/app': { target: `${apiTarget}/app`, changeOrigin: true, ws: true },
     },
   },
-  typescript: { strict: true, typeCheck: false },
+  typescript: {
+    strict: true,
+    // Tests are checked too, so a wrong fixture is an error.
+    tsConfig: { include: ['../tests/**/*'] },
+  },
   telemetry: false,
   hooks: {
     // Only the fallback page is needed: every route is rendered in the browser.
