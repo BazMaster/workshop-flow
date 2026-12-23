@@ -252,7 +252,9 @@ function restoreOrder() {
 <style scoped>
 .page {
   display: grid;
+  align-content: start;
   gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 header {

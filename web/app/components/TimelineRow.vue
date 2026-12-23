@@ -32,13 +32,6 @@ const endX = (day: string) => dayToX(day, props.axis.first) + DAY_WIDTH
 const pointed = computed(() => stages.value.find(stage => stage.id === props.pointedId))
 const followers = computed(() => pointed.value ? followersOf(pointed.value.id, props.order.stages) : new Set<number>())
 
-function freeAfter(stage: DatedStage): number {
-  const next = stages.value
-    .filter(other => laneOf(other) === laneOf(stage) && other.start > stage.finish)
-    .map(startX)
-  return Math.min(props.axis.width, ...next) - endX(stage.finish)
-}
-
 /** Lines from what the pointed stage waits for, and onwards to everything that waits for it. */
 const connectors = computed(() => {
   const target = pointed.value
@@ -110,7 +103,6 @@ const lateWidth = computed(() => props.order.forecast && isLate(props.order)
         :lane="laneOf(stage)"
         :axis-start="axis.first"
         :holidays="holidays"
-        :free-after="freeAfter(stage)"
         :tabbable="stage.id === tabbableId"
         :follower="followers.has(stage.id)"
         :moved="movedIds.includes(stage.id)"
@@ -203,7 +195,7 @@ const lateWidth = computed(() => props.order.forecast && isLate(props.order)
 
 .connectors {
   position: absolute;
-  z-index: 3;
+  z-index: 1;
   top: 0;
   left: 0;
   overflow: visible;

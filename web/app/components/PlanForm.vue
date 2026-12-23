@@ -237,7 +237,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload))
           {{ errors.fields.dueDate }}
         </p>
       </div>
-      <div class="field wide">
+      <div class="field wide contact">
         <label for="plan-contact">Customer contact <span class="hint">person, phone, delivery address</span></label>
         <textarea
           id="plan-contact"
@@ -349,6 +349,10 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload))
 
 .wide {
   grid-column: span 2;
+}
+
+.contact {
+  grid-column: 1 / span 2;
 }
 
 .stages {

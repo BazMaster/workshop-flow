@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HistoryEntry, Order, Stage } from '~/types/api'
-import { formatDayLong } from '~/utils/calendar'
+import { formatDay, formatDayLong } from '~/utils/calendar'
 import { downloadUrl } from '~/utils/files'
 import { movedText } from '~/utils/labels'
 import { newestFiles } from '~/utils/orders'
@@ -55,7 +55,9 @@ async function run(action: 'start' | 'finish') {
       <p v-if="movedText(stage.movedDays)">
         {{ movedText(stage.movedDays) }}
       </p>
-      <LateBadge :order="order" />
+      <p class="order-due">
+        Order due {{ formatDay(order.dueDate) }} <LateBadge :order="order" />
+      </p>
     </div>
     <p v-if="stage.delayReason">
       Delay: {{ stage.delayReason }}
@@ -159,6 +161,12 @@ h3 {
   display: grid;
   gap: 2px;
   justify-items: start;
+}
+
+.order-due {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 
 .files a {

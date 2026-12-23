@@ -3,7 +3,7 @@ import { addDays, addWorkingDays, daysBetween, isClosed, mondayOf, openDayFrom, 
 
 /** Geometry of the board: which day is at which pixel, and which stage is on which line. */
 
-export const DAY_WIDTH = 34
+export const DAY_WIDTH = 40
 export const LANE_HEIGHT = 30
 export const MAX_DELAY_DAYS = 60
 
@@ -72,19 +72,38 @@ export function datedStages(stages: Stage[]): DatedStage[] {
   return stages.filter((stage): stage is DatedStage => stage.start !== null && stage.finish !== null)
 }
 
+/** A close estimate for the board font. It avoids measuring hundreds of labels in the browser. */
+export function labelWidth(text: string): number {
+  return Math.ceil(text.length * 6.1)
+}
+
+/** The name goes inside the bar when it fits, otherwise to the right of it. */
+export function nameFitsInside(stage: DatedStage): boolean {
+  const checkMark = stage.status === 'done' ? 17 : 0
+  const { width } = spanBox(stage.start, stage.finish, stage.start)
+  return labelWidth(stage.name) + checkMark + 15 <= width
+}
+
+/** The last day covered by the bar or by the name next to it. */
+function lastCoveredDay(stage: DatedStage): Day {
+  if (nameFitsInside(stage)) return stage.finish
+  return addDays(stage.finish, Math.ceil((labelWidth(stage.name) + 10) / DAY_WIDTH))
+}
+
 /**
- * Puts stages that share a day on separate lanes. A stage stays on the lane of the stage it
+ * Puts stages that share a day on separate lanes. The name of a short stage needs a place too,
+ * so the next stage goes to another lane instead of covering it. A stage stays on the lane of the stage it
  * depends on when that lane is free, so a chain reads as one line.
  */
 export function assignLanes(stages: DatedStage[]): Map<number, number> {
   const lanes = new Map<number, number>()
-  const lastFinish: Day[] = []
+  const lastDay: Day[] = []
   const byStart = stages
     .map((stage, index) => ({ stage, index }))
     .sort((a, b) => a.stage.start.localeCompare(b.stage.start) || a.index - b.index)
 
   for (const { stage } of byStart) {
-    const isFree = (lane: number) => (lastFinish[lane] ?? '') < stage.start
+    const isFree = (lane: number) => (lastDay[lane] ?? '') < stage.start
     const preferred = stage.dependsOn
       .map(id => lanes.get(id))
       .filter((lane): lane is number => lane !== undefined && isFree(lane))
@@ -92,18 +111,13 @@ export function assignLanes(stages: DatedStage[]): Map<number, number> {
     let lane = preferred ?? 0
     while (!isFree(lane)) lane++
     lanes.set(stage.id, lane)
-    lastFinish[lane] = stage.finish
+    lastDay[lane] = lastCoveredDay(stage)
   }
   return lanes
 }
 
 export function laneCount(lanes: Map<number, number>): number {
   return Math.max(0, ...lanes.values()) + 1
-}
-
-/** A close estimate for the board font. It avoids measuring hundreds of labels in the browser. */
-export function labelWidth(text: string): number {
-  return Math.ceil(text.length * 6.6)
 }
 
 /** Everything that directly or through other stages depends on this stage. */
