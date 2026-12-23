@@ -7,6 +7,10 @@ export const DAY_WIDTH = 40
 export const LANE_HEIGHT = 30
 export const MAX_DELAY_DAYS = 60
 
+/** One far date must not make a board of thousands of days. */
+const DRAWN_DAYS_BACK = 365
+const DRAWN_DAYS_AHEAD = 3 * 365
+
 export interface AxisDay {
   day: Day
   x: number
@@ -16,6 +20,7 @@ export interface AxisDay {
 
 export interface Axis {
   first: Day
+  last: Day
   width: number
   days: AxisDay[]
   months: { label: Day, x: number, width: number }[]
@@ -48,7 +53,7 @@ export function axisBetween(first: Day, last: Day, holidays: Day[]): Axis {
     else months.push({ label: day, x, width: DAY_WIDTH })
   }
 
-  return { first, width: count * DAY_WIDTH, days, months }
+  return { first, last, width: count * DAY_WIDTH, days, months }
 }
 
 /** The axis starts on a Monday, so small changes of dates do not shift the whole board. */
@@ -62,7 +67,20 @@ export function boardAxis(orders: Order[], today: Day, holidays: Day[]): Axis {
       if (day && day > last) last = day
     }
   }
+  const earliest = addDays(today, -DRAWN_DAYS_BACK)
+  const latest = addDays(today, DRAWN_DAYS_AHEAD)
+  if (first < earliest) first = earliest
+  if (last > latest) last = latest
   return axisBetween(mondayOf(first), addDays(mondayOf(last), 13), holidays)
+}
+
+/**
+ * The part of a bar that is on the axis. A bar completely outside becomes one day at the edge, so
+ * it can still be opened. Its label and the dialog always tell the real dates.
+ */
+export function drawnBox(start: Day, finish: Day, axis: Axis): { x: number, width: number } {
+  const inside = (day: Day) => day < axis.first ? axis.first : day > axis.last ? axis.last : day
+  return spanBox(inside(start), inside(finish), axis.first)
 }
 
 export type DatedStage = Stage & { start: Day, finish: Day }

@@ -101,7 +101,7 @@ const lateWidth = computed(() => props.order.forecast && isLate(props.order)
         :order="order"
         :stage="stage"
         :lane="laneOf(stage)"
-        :axis-start="axis.first"
+        :axis="axis"
         :holidays="holidays"
         :tabbable="stage.id === tabbableId"
         :follower="followers.has(stage.id)"
@@ -134,8 +134,10 @@ const lateWidth = computed(() => props.order.forecast && isLate(props.order)
 </template>
 
 <style scoped>
+/* A date beyond the drawn range must not make the board wider. */
 .track {
   position: relative;
+  overflow-x: clip;
   flex: none;
   padding: 10px 0 6px;
 }
