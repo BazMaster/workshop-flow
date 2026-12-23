@@ -16,7 +16,7 @@ export default defineConfig({
       await defineVitestProject({
         test: {
           name: 'app',
-          include: ['tests/app/**/*.test.ts'],
+          include: ['tests/nuxt/**/*.test.ts'],
           environment: 'nuxt',
           environmentOptions: { nuxt: { domEnvironment: 'happy-dom' } },
         },
