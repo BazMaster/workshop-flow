@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Report a security problem privately
-    url: https://github.com/BazMaster/workshop-flow/security/advisories/new
-    about: Please do not open a public issue for it.
+  - name: Report a security problem
+    url: https://github.com/BazMaster/workshop-flow/blob/main/SECURITY.md
+    about: Please read this first and do not post the details in a public issue.
