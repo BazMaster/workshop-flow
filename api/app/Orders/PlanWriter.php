@@ -9,6 +9,7 @@ use App\Audit\Action;
 use App\Audit\Change;
 use App\Audit\Entry;
 use App\Audit\History;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -145,44 +146,60 @@ final readonly class PlanWriter
     }
 
     /**
-     * The values that history compares, by "stage id" (0 is the order itself) and field.
+     * The values of the plan before or after a change, by stage id. 0 is the order itself.
      *
-     * @return array<int, array{name: string|null, fields: array<string, string|int|null>}>
+     * "id" values are compared, "text" is what history shows. Two stages may have the same name,
+     * so a comparison of names would miss a real change.
+     *
+     * @return array<int, array{name: string|null, fields: array<string, array{id: mixed, text: string|int|null}>}>
      */
     private function snapshot(Order $order): array
     {
+        $plain = fn (string|int|null $value) => ['id' => $value, 'text' => $value];
+        $list = fn (Collection $stages) => [
+            'id' => $stages->map(fn (Stage $stage) => $stage->id)->values()->all(),
+            'text' => $stages->map(fn (Stage $stage) => $this->label($stage, $order))->implode(', ') ?: null,
+        ];
+
         $snapshot = [0 => ['name' => null, 'fields' => [
-            'title' => $order->title,
-            'customer' => $order->customer,
-            'customerContact' => $order->customer_contact,
-            'internalNote' => $order->internal_note,
-            'startDate' => $order->start_date->toString(),
-            'dueDate' => $order->due_date->toString(),
-            'stageOrder' => $order->stages->map(fn (Stage $stage) => $stage->name)->implode(', '),
+            'title' => $plain($order->title),
+            'customer' => $plain($order->customer),
+            'customerContact' => $plain($order->customer_contact),
+            'internalNote' => $plain($order->internal_note),
+            'startDate' => $plain($order->start_date->toString()),
+            'dueDate' => $plain($order->due_date->toString()),
+            'stageOrder' => $list($order->stages),
         ]]];
 
         foreach ($order->stages as $stage) {
-            $snapshot[$stage->id] = ['name' => $stage->name, 'fields' => [
-                'name' => $stage->name,
-                'team' => $stage->team->value,
-                'durationDays' => $stage->duration_days,
-                'notBefore' => $stage->not_before?->toString(),
-                'dependsOn' => $stage->dependencies->sortBy('position')->map(fn (Stage $other) => $other->name)->implode(', ') ?: null,
+            $snapshot[$stage->id] = ['name' => $this->label($stage, $order), 'fields' => [
+                'name' => $plain($stage->name),
+                'team' => $plain($stage->team->value),
+                'durationDays' => $plain($stage->duration_days),
+                'notBefore' => $plain($stage->not_before?->toString()),
+                'dependsOn' => $list($stage->dependencies->sortBy('id')),
             ]];
         }
 
         return $snapshot;
     }
 
+    /** The name, with the place in the plan if another stage has the same name: "Panel (stage 2)". */
+    private function label(Stage $stage, Order $order): string
+    {
+        $isUnique = $order->stages->where('name', $stage->name)->count() === 1;
+
+        return $isUnique ? $stage->name : "{$stage->name} (stage ".($stage->position + 1).')';
+    }
+
     /**
-     * @param  array<int, array{name: string|null, fields: array<string, string|int|null>}>  $before
-     * @param  array<int, array{name: string|null, fields: array<string, string|int|null>}>  $after
+     * @param  array<int, array{name: string|null, fields: array<string, array{id: mixed, text: string|int|null}>}>  $before
+     * @param  array<int, array{name: string|null, fields: array<string, array{id: mixed, text: string|int|null}>}>  $after
      * @return list<Change>
      */
     private function difference(array $before, array $after): array
     {
         $changes = [];
-        $sameStages = array_diff_key($before, $after) === [] && array_diff_key($after, $before) === [];
 
         foreach (array_diff_key($before, $after) as $removed) {
             $changes[] = new Change('stage', $removed['name'], $removed['name'], null);
@@ -196,17 +213,29 @@ final readonly class PlanWriter
             }
 
             foreach ($fields as $field => $value) {
-                // Adding, removing or renaming a stage changes this list too. Only a real move is news.
-                if ($field === 'stageOrder' && (! $sameStages || array_keys($before) === array_keys($after))) {
-                    continue;
-                }
+                $old = $before[$id]['fields'][$field];
 
-                if ($before[$id]['fields'][$field] !== $value) {
-                    $changes[] = new Change($field, $before[$id]['name'], $before[$id]['fields'][$field], $value);
+                $isDifferent = $field === 'stageOrder'
+                    ? $this->isReordered($before, $after)
+                    : $old['id'] !== $value['id'];
+
+                if ($isDifferent) {
+                    $changes[] = new Change($field, $before[$id]['name'], $old['text'], $value['text']);
                 }
             }
         }
 
         return $changes;
+    }
+
+    /**
+     * Adding or removing a stage also changes the list. Only a move of stages that stay is a new order.
+     *
+     * @param  array<int, mixed>  $before
+     * @param  array<int, mixed>  $after
+     */
+    private function isReordered(array $before, array $after): bool
+    {
+        return array_keys(array_intersect_key($before, $after)) !== array_keys(array_intersect_key($after, $before));
     }
 }

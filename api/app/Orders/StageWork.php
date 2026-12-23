@@ -27,11 +27,15 @@ final readonly class StageWork
             $waitsFor = $stage->unfinishedDependency();
             $this->require($waitsFor === null, "{$stage->name} cannot start: {$waitsFor?->name} is not done yet.");
 
+            $changes = $stage->hold_until === null ? [] : [
+                new Change('holdUntil', $stage->name, $stage->hold_until->toString(), null),
+            ];
+
             $stage->started_on = $this->workshop->today();
             $stage->hold_until = null;
             $stage->hold_reason = null;
 
-            return new Entry(Action::StageStarted, $stage->name);
+            return new Entry(Action::StageStarted, $stage->name, changes: $changes);
         });
     }
 
@@ -56,6 +60,7 @@ final readonly class StageWork
             $this->require($started === null, "{$started?->name} has already started after {$stage->name}. Move it back first.");
 
             $from = $stage->status();
+            $delay = $stage->delay_days;
 
             if ($from === StageStatus::Done) {
                 $stage->finished_on = null;
@@ -67,6 +72,7 @@ final readonly class StageWork
 
             return new Entry(Action::StageSteppedBack, $stage->name, $reason, [
                 new Change('status', $stage->name, $from->value, $stage->status()->value),
+                ...($stage->delay_days === $delay ? [] : [new Change('delayDays', $stage->name, $delay, 0)]),
             ]);
         });
     }

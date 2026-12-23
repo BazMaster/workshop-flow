@@ -26,3 +26,16 @@ test('the database refuses to change or delete history', function (string $sql) 
 
     expect(fn () => DB::statement($sql))->toThrow(QueryException::class, 'History cannot be changed or deleted');
 })->with(["UPDATE history SET reason = 'nothing happened'", 'DELETE FROM history']);
+
+test('values that a step clears stay in the history', function () {
+    $order = createOrder();
+    act($order, 'Drawing', 'hold', ['until' => '2026-03-05', 'reason' => 'x'])->assertOk();
+    act($order, 'Drawing', 'start')->assertOk();
+    act($order, 'Drawing', 'delay', ['days' => 3, 'reason' => 'x'])->assertOk();
+    act($order, 'Drawing', 'step-back', ['reason' => 'x'])->assertOk();
+
+    [$back, , $start] = $this->getJson("/api/orders/{$order->id}/history")->json('data');
+
+    expect($start['changes'][0])->toMatchArray(['field' => 'holdUntil', 'from' => '2026-03-05', 'to' => null])
+        ->and($back['changes'][1])->toMatchArray(['field' => 'delayDays', 'from' => 3, 'to' => 0]);
+});

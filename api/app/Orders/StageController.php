@@ -6,6 +6,7 @@ namespace App\Orders;
 
 use App\Access\Person;
 use App\Scheduling\Day;
+use App\Workshop\Workshop;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class StageController
 {
-    public function __construct(private readonly StageWork $work, private readonly OrderView $view) {}
+    public function __construct(private readonly StageWork $work, private readonly OrderView $view, private readonly Workshop $workshop) {}
 
     public function start(Request $request, Stage $stage, #[CurrentUser] Person $person): JsonResponse
     {
@@ -61,7 +62,7 @@ final class StageController
     {
         Gate::authorize('work', $stage);
         $request->validate([
-            'until' => ['present', 'nullable', 'date_format:Y-m-d', 'before:2100-01-01'],
+            'until' => ['present', 'nullable', ...$this->workshop->dayRules()],
             'reason' => ['exclude_if:until,null', 'required', 'string', 'max:500'],
         ]);
 
