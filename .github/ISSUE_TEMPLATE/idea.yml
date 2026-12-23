@@ -1,0 +1,15 @@
+name: An idea or a need
+description: Something your workshop needs
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do, and what is in the way?
+      description: The situation in the workshop helps more than a ready solution. See docs/ROADMAP.md for what is planned.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
