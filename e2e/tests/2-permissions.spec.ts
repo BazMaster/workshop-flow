@@ -13,7 +13,7 @@ test('a worker cannot do the work of a manager, even with a direct request', asy
   const forManagers = (page: typeof manager) => [
     page.getByRole('link', { name: 'Change the plan' }),
     page.getByRole('button', { name: 'Cancel the order' }),
-    page.getByText('Only for managers'),
+    page.getByText('Only for managers', { exact: true }),
   ]
   for (const item of forManagers(manager)) await expect(item).toBeVisible()
   for (const item of forManagers(worker)) await expect(item).toHaveCount(0)
