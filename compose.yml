@@ -15,6 +15,10 @@ x-app: &app
     REVERB_ALLOWED_ORIGINS: ${REVERB_ALLOWED_ORIGINS:-localhost,127.0.0.1}
     # Minutes without a request until the sign-in ends: one long working day.
     SESSION_LIFETIME: "720"
+    # Uploaded files live on the "data" volume, so they survive an update.
+    FILES_PATH: /data/uploads
+    # Set when an HTTPS proxy stands in front. See SECURITY.md.
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
     DB_HOST: db
     # The database has no port on the host. Change the password before real use.
     DB_PASSWORD: ${DB_PASSWORD:-workshop}
