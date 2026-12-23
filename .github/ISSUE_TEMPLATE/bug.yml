@@ -1,0 +1,25 @@
+name: Something is wrong
+description: A date, a permission or a screen does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For wrong dates, list the stages, their days and dependencies. Do not post real customer data.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+      placeholder: |
+        1. Enter as worker
+        2. Open ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and browser
+      placeholder: v0.1.0, Firefox on Android
