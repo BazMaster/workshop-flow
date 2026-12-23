@@ -36,7 +36,7 @@ COPY --from=web /web/.output/public /srv/web
 RUN chmod +x /usr/local/bin/*.sh \
     && useradd --uid 1000 workshop \
     && setcap -r /usr/local/bin/frankenphp \
-    && mkdir -p /data/files storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    && mkdir -p /data/uploads storage/framework/cache/data storage/framework/sessions storage/framework/views \
     && chown -R workshop:workshop /data /config storage bootstrap/cache
 USER workshop
 ENTRYPOINT ["with-secrets.sh"]
