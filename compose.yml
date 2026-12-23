@@ -1,10 +1,8 @@
 # Runs Workshop Flow with demo data on http://localhost:8150
 name: workshop-flow
 
+# One image for three services. It is built once, by "app".
 x-app: &app
-  build:
-    context: .
-    target: app
   image: workshop-flow:local
   environment: &env
     DEMO_MODE: ${DEMO_MODE:-true}
@@ -15,6 +13,8 @@ x-app: &app
     SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
     # Host names that may open a WebSocket, separated by commas.
     REVERB_ALLOWED_ORIGINS: ${REVERB_ALLOWED_ORIGINS:-localhost,127.0.0.1}
+    # Minutes without a request until the sign-in ends: one long working day.
+    SESSION_LIFETIME: "720"
     DB_HOST: db
     # The database has no port on the host. Change the password before real use.
     DB_PASSWORD: ${DB_PASSWORD:-workshop}
@@ -59,6 +59,9 @@ services:
 
   app:
     <<: *app
+    build:
+      context: .
+      target: app
     ports:
       - "${WORKSHOP_BIND:-127.0.0.1}:${WORKSHOP_PORT:-8150}:8080"
     depends_on:

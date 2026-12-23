@@ -41,8 +41,8 @@ final readonly class Plan
          * @var array{title: string, customer: string, customerContact?: string|null, internalNote?: string|null, startDate: string, dueDate: string, stages: list<array{key: string, name: string, team: string, durationDays: int|string, notBefore?: string|null, dependsOn?: list<string>}>} $input
          */
         $input = $request->validate([
-            'title' => ['required', 'string', 'max:120'],
-            'customer' => ['required', 'string', 'max:120'],
+            'title' => ['required', 'string', 'max:200'],
+            'customer' => ['required', 'string', 'max:200'],
             'customerContact' => ['nullable', 'string', 'max:500'],
             'internalNote' => ['nullable', 'string', 'max:2000'],
             'startDate' => ['required', ...$day],
@@ -50,9 +50,9 @@ final readonly class Plan
             'stages' => ['required', 'list', 'max:40'],
             'stages.*' => ['array'],
             'stages.*.key' => ['required', 'string', 'max:40', 'distinct:strict'],
-            'stages.*.name' => ['required', 'string', 'max:80'],
+            'stages.*.name' => ['required', 'string', 'max:120'],
             'stages.*.team' => ['required', Rule::enum(Team::class)],
-            'stages.*.durationDays' => ['required', 'integer', 'between:1,260'],
+            'stages.*.durationDays' => ['required', 'integer', 'between:1,365'],
             'stages.*.notBefore' => ['nullable', ...$day],
             'stages.*.dependsOn' => ['array', 'list', 'max:40'],
             'stages.*.dependsOn.*' => ['required', 'string'],
