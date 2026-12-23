@@ -18,15 +18,19 @@ Workshop Flow tracks projects and deadlines for small manufacturers. When one st
 
 ## Commands
 
-PHP and Composer run in Docker, not on the host. Fill in each command once it works, and keep this table correct.
+PHP and Composer run in Docker, not on the host. Keep this table correct. `dev` below means `docker compose -f compose.dev.yml run --rm`.
 
 | Task | Command |
 |---|---|
-| Start the project | _not set up yet_ |
-| Run all tests | _not set up yet_ |
-| Run one test | _not set up yet_ |
-| Static analysis and types | _not set up yet_ |
-| Code style | _not set up yet_ |
+| Start the project on http://localhost:8150 | `docker compose up --build --wait` |
+| Fill the demo again | `docker compose exec app with-secrets.sh php artisan demo:fill --fresh` |
+| Install packages for development | `dev api composer install`, `dev web npm ci` |
+| API tests | `dev api composer test` |
+| One API test | `dev api vendor/bin/pest --filter "a delay moves"` |
+| API static analysis | `dev api composer analyse` |
+| API code style: check, fix | `dev api composer style`, `dev api composer style:fix` |
+| Web tests, types, code style | `dev web npm test`, `dev web npm run typecheck`, `dev web npm run lint` |
+| End-to-end tests (the project must run) | `cd e2e && npm ci && npx playwright install chromium && npm test` |
 
 Host ports: use only 8150-8159.
 
