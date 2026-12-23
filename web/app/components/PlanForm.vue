@@ -331,6 +331,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload))
 .plan {
   display: grid;
   gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .notice {
@@ -344,7 +345,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload))
 .fields {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .wide {
@@ -367,7 +368,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload))
 
 @media (max-width: 760px) {
   .fields {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>
