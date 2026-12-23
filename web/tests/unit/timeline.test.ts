@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assignLanes, boardAxis, DAY_WIDTH, dayToX, datedStages, delayForFinish, followersOf, laneCount, proposalFor, spanBox, stageAfterKey, xToDay } from '~/utils/timeline'
+import { assignLanes, boardAxis, DAY_WIDTH, dayToX, datedStages, delayForFinish, drawnBox, followersOf, laneCount, proposalFor, spanBox, stageAfterKey, xToDay } from '~/utils/timeline'
 import { exampleOrder, stage, TODAY } from '../fixtures'
 
 describe('axis', () => {
@@ -13,6 +13,20 @@ describe('axis', () => {
     const axis = boardAxis([], TODAY, ['2026-03-05'])
     const closed = axis.days.filter(day => day.closed && day.day >= '2026-03-02' && day.day <= '2026-03-08')
     expect(closed.map(day => day.day)).toEqual(['2026-03-05', '2026-03-07', '2026-03-08'])
+  })
+
+  it('draws a limited range even when one date is far away', () => {
+    const far = exampleOrder({ dueDate: '2126-03-11', stages: [
+      stage({ id: 1, name: 'Old', start: '1926-03-02', finish: '2026-03-04' }),
+      stage({ id: 2, name: 'Far', start: '2126-03-02', finish: '2126-03-04' }),
+    ] })
+    const axis = boardAxis([far], TODAY, [])
+    expect(axis.days.length).toBeLessThan(4.1 * 366)
+    expect(axis.first <= TODAY && axis.last >= TODAY).toBe(true)
+
+    const [old, next] = datedStages(far.stages).map(item => drawnBox(item.start, item.finish, axis))
+    expect(old).toEqual({ x: 0, width: dayToX('2026-03-05', axis.first) })
+    expect(next).toEqual({ x: axis.width - DAY_WIDTH, width: DAY_WIDTH })
   })
 
   it('turns days into pixels and back', () => {
