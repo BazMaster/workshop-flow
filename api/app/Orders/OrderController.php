@@ -7,6 +7,7 @@ namespace App\Orders;
 use App\Access\Person;
 use App\Audit\Action;
 use App\Audit\Entry;
+use App\Workshop\Workshop;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ final class OrderController
     /** More orders than one workshop has open at once. Older finished orders are cut off. */
     private const int LIMIT = 200;
 
-    public function __construct(private readonly OrderView $view) {}
+    public function __construct(private readonly OrderView $view, private readonly Workshop $workshop) {}
 
     public function index(Request $request, #[CurrentUser] Person $person): JsonResponse
     {
@@ -45,7 +46,7 @@ final class OrderController
     {
         Gate::authorize('create', Order::class);
 
-        return $this->answer($plans->create(Plan::from($request), $person), $person, 201);
+        return $this->answer($plans->create(Plan::from($request, $this->workshop), $person), $person, 201);
     }
 
     public function update(Request $request, Order $order, PlanWriter $plans, #[CurrentUser] Person $person): JsonResponse
@@ -53,7 +54,7 @@ final class OrderController
         Gate::authorize('update', $order);
         $request->validate(['version' => ['required', 'integer']]);
 
-        return $this->answer($plans->update($order->id, $request->integer('version'), Plan::from($request), $person), $person);
+        return $this->answer($plans->update($order->id, $request->integer('version'), Plan::from($request, $this->workshop), $person), $person);
     }
 
     public function cancel(Request $request, Order $order, ChangeOrder $change, #[CurrentUser] Person $person): JsonResponse

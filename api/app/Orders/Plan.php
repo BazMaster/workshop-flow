@@ -8,6 +8,7 @@ use App\Access\Team;
 use App\Scheduling\CircularDependency;
 use App\Scheduling\Day;
 use App\Scheduling\DependencyOrder;
+use App\Workshop\Workshop;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -33,9 +34,9 @@ final readonly class Plan
     /**
      * @throws ValidationException
      */
-    public static function from(Request $request): self
+    public static function from(Request $request, Workshop $workshop): self
     {
-        $day = ['date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before:2100-01-01'];
+        $day = $workshop->dayRules();
 
         /**
          * @var array{title: string, customer: string, customerContact?: string|null, internalNote?: string|null, startDate: string, dueDate: string, stages: list<array{key: string, name: string, team: string, durationDays: int|string, notBefore?: string|null, dependsOn?: list<string>}>} $input

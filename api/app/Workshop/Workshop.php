@@ -37,6 +37,22 @@ final readonly class Workshop
         return array_map(Day::of(...), $holidays);
     }
 
+    /**
+     * Validation rules for a day that somebody typed. A wrong year, such as 2062, would stretch the board for everybody.
+     *
+     * @return list<string>
+     */
+    public function dayRules(): array
+    {
+        $threeYears = 3 * 365;
+
+        return [
+            'date_format:Y-m-d',
+            'after:'.$this->today()->plus(-$threeYears)->toString(),
+            'before:'.$this->today()->plus($threeYears)->toString(),
+        ];
+    }
+
     public function calendar(): WorkCalendar
     {
         return new WorkCalendar($this->holidays());

@@ -246,7 +246,7 @@ final class DemoOrders
                 'dependsOn' => $stage[4],
                 'notBefore' => isset($stage[5]) ? $this->day($stage[5])->toString() : null,
             ], $stages),
-        ]));
+        ]), $this->workshop);
     }
 
     private function done(Order $order, string $stage, int $start, int $finish): void

@@ -48,7 +48,7 @@ test('wrong input is refused', function (Closure $break, string $field) {
     'no title' => [fn (array &$plan) => $plan['title'] = ' ', 'title'],
     'due before start' => [fn (array &$plan) => $plan['dueDate'] = '2026-03-01', 'dueDate'],
     'impossible day' => [fn (array &$plan) => $plan['dueDate'] = '2026-02-31', 'dueDate'],
-    'far future' => [fn (array &$plan) => $plan['dueDate'] = '9999-01-01', 'dueDate'],
+    'wrong year' => [fn (array &$plan) => $plan['dueDate'] = '2062-03-11', 'dueDate'],
     'no stages' => [fn (array &$plan) => $plan['stages'] = [], 'stages'],
     'zero days' => [fn (array &$plan) => $plan['stages'][0]['durationDays'] = 0, 'stages.0.durationDays'],
     'unknown team' => [fn (array &$plan) => $plan['stages'][0]['team'] = 'sales', 'stages.0.team'],
@@ -164,4 +164,33 @@ test('an order completes with its last stage and opens again with a new one', fu
     $plan = planOf($order);
     $plan['stages'][] = ['key' => 'new-1', 'name' => 'Repaint', 'team' => 'shop', 'durationDays' => 1, 'dependsOn' => []];
     $this->putJson("/api/orders/{$order->id}", $plan)->assertOk()->assertJsonPath('data.state', 'active');
+});
+
+test('a change between stages with the same name is not lost', function () {
+    $panel = fn (string $key, int $days) => ['key' => $key, 'name' => 'Panel', 'team' => 'shop', 'durationDays' => $days, 'notBefore' => null, 'dependsOn' => []];
+    $order = createOrder(['stages' => [$panel('a', 1), $panel('b', 10), ['name' => 'Paint', 'dependsOn' => ['a']] + $panel('c', 1)]]);
+    $plan = planOf($order);
+    $plan['stages'][2]['dependsOn'] = [$plan['stages'][1]['key']];
+
+    $this->putJson("/api/orders/{$order->id}", $plan)->assertOk()->assertJsonPath('data.version', 2);
+    $this->putJson("/api/orders/{$order->id}", $plan)->assertConflict();
+
+    expect($this->getJson("/api/orders/{$order->id}/history")->json('data.0.changes'))->toBe([
+        ['field' => 'dependsOn', 'stage' => 'Paint', 'from' => 'Panel (stage 1)', 'to' => 'Panel (stage 2)', 'hidden' => false],
+    ]);
+});
+
+test('renaming or moving a stage says nothing false about the stages after it', function () {
+    $order = createOrder();
+    $plan = planOf($order);
+    $plan['stages'][3]['name'] = 'Oiling';
+    [$plan['stages'][2], $plan['stages'][3]] = [$plan['stages'][3], $plan['stages'][2]];
+
+    $this->putJson("/api/orders/{$order->id}", $plan)->assertOk();
+
+    expect(array_column($this->getJson("/api/orders/{$order->id}/history")->json('data.0.changes'), 'field'))->toBe(['stageOrder', 'name']);
+});
+
+test('an id that does not fit into the database is just not found', function () {
+    $this->actingAs(manager())->getJson('/api/orders/99999999999999999999')->assertNotFound();
 });
