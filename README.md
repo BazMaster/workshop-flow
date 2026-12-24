@@ -107,7 +107,7 @@ docker compose up --build --wait
 
 Keep `WORKSHOP_HOLIDAYS` in `.env` for this start: its days move to the *Closed days* page. After that the setting does nothing and you can delete it. If it has a wrong day, the start stops and `docker compose logs setup` names it.
 
-To go back, put the old database in place of the new one:
+To go back, put the old database in place of the new one. **Everything entered since the update is lost**, so check first that `../before-update.sql` is complete. Put `WORKSHOP_HOLIDAYS` back in `.env` if you deleted it.
 
 ```sh
 git checkout v0.1.0
