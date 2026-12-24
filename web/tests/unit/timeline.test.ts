@@ -21,12 +21,22 @@ describe('axis', () => {
       stage({ id: 2, name: 'Far', start: '2126-03-02', finish: '2126-03-04' }),
     ] })
     const axis = boardAxis([far], TODAY, [])
-    expect(axis.days.length).toBeLessThan(4.1 * 366)
+    expect(axis.days.length).toBeLessThan(6.1 * 366)
     expect(axis.first <= TODAY && axis.last >= TODAY).toBe(true)
 
     const [old, next] = datedStages(far.stages).map(item => drawnBox(item.start, item.finish, axis))
     expect(old).toEqual({ x: 0, width: dayToX('2026-03-05', axis.first) })
     expect(next).toEqual({ x: axis.width - DAY_WIDTH, width: DAY_WIDTH })
+  })
+
+  it('keeps the bars of a two-year-old order apart', () => {
+    const old = exampleOrder({ dueDate: '2024-03-20', stages: [
+      stage({ id: 1, name: 'First', start: '2024-03-04', finish: '2024-03-05' }),
+      stage({ id: 2, name: 'Second', start: '2024-03-06', finish: '2024-03-07' }),
+    ] })
+    const axis = boardAxis([old], TODAY, [])
+    const [first, second] = datedStages(old.stages).map(item => drawnBox(item.start, item.finish, axis))
+    expect(second!.x).toBe(first!.x + first!.width)
   })
 
   it('turns days into pixels and back', () => {
