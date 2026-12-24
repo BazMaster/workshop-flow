@@ -1,0 +1,84 @@
+# Workshop Flow
+
+**When one stage of an order is late, everyone in the workshop sees the new finish date at once.**
+
+![A worker reports a delay on a phone, and the board of the manager moves without a reload](docs/media/demo.gif)
+
+Order and deadline tracking for small manufacturers: people who build counters, signs, furniture or metalwork to order.
+
+## Try it
+
+You need [Docker](https://docs.docker.com/get-docker/).
+
+```sh
+git clone https://github.com/BazMaster/workshop-flow.git
+cd workshop-flow
+docker compose up --build --wait
+```
+
+Open <http://localhost:8150> and enter as a manager, a designer or a worker. The people, companies and orders are invented. The first start downloads and builds everything, so it takes a few minutes.
+
+**What to try**
+
+1. Enter as manager. On the board, drag the right edge of *Cutting* in *Oak shop counter* two days further and give a reason. Painting, Assembly and Delivery move, and the order becomes late. *Sign lettering* stays: it does not depend on Cutting.
+2. Open a private window next to it and enter as worker. Report a delay there and watch the first window.
+3. Open the order and read its history: who, when, why, and how the forecast changed.
+4. Open *Change the plan* in two windows and save both. The second one sees what the first one changed, and loses nothing.
+
+To stop: `docker compose down`. To delete the data too: `docker compose down -v`.
+
+## What it does
+
+- **Dates that calculate themselves.** Stages, dependencies, working days, holidays. A stage that nobody touches moves the forecast every day, so silence does not hide a delay.
+- **A board** with all orders on one timeline. Works with a mouse, with a keyboard alone, and as a list on a phone.
+- **A phone screen for the shop** with large buttons: Start, Finish, Report a delay.
+- **Three roles**, checked on the server for every action and every live channel.
+- **Files with versions.** Old drawings stay, the newest one is marked.
+- **History** of every change. The database refuses to edit it.
+- **Conflicts instead of lost work** when two people change one order.
+
+![The board of orders](docs/media/board.png)
+
+## How it works
+
+```
+browser ── :8150 ── app (FrankenPHP)
+                     ├─ /api/*   Laravel 13 ── PostgreSQL
+                     ├─ /app/*   ── Reverb (WebSocket)
+                     └─ the rest: static files of the Nuxt 4 app
+```
+
+- [`api/app/Scheduling`](api/app/Scheduling) calculates dates in plain PHP, without Laravel, a database or a clock. Its [tests](api/tests/Unit/Scheduling/SchedulerTest.php) read like the rules.
+- [`ChangeOrder`](api/app/Orders/ChangeOrder.php) is the only door for changes: lock, compare the version, change, write history, tell the open browsers.
+- Live messages carry an order id and a version, never data. Browsers ask the API, which knows who may see what.
+
+More: [words and rules](docs/domain.md) · [permissions](docs/permissions.md) · [API](docs/api.md) · [decisions and their cost](docs/decisions)
+
+## Limitations
+
+This is a prototype.
+
+- **No capacity.** Two orders can plan the same machine for the same day.
+- **Whole working days only**, Monday to Friday. No shifts, no half days, no overlapping stages.
+- **Real dates cannot be corrected.** If somebody forgets to tap "Start", the start date is wrong.
+- Holidays and people are set by configuration and a command, not on a screen.
+- Work goes to a team, not to a person.
+- Uploads are not scanned for viruses.
+- One workshop per installation, English only.
+- It has not been used in a real workshop yet and has had no outside security review.
+
+What may come next is in the [roadmap](docs/ROADMAP.md).
+
+## Real use
+
+Read [SECURITY.md](SECURITY.md) first. In short: copy `.env.example` to `.env`, set `DEMO_MODE=false` and your own `DB_PASSWORD` **before the first start**, and add the first person. If you tried the demo, run `docker compose down -v` before that: it deletes the demo data and the old database password.
+
+```sh
+docker compose exec app with-secrets.sh php artisan person:add "Your Name" you@example.com manager
+```
+
+## Development
+
+Commands for tests, static analysis and code style are in [AGENTS.md](AGENTS.md#commands); how to take part is in [CONTRIBUTING.md](CONTRIBUTING.md). The project was built with AI coding agents under the direction of the author; the rules they worked by are in the same file.
+
+[MIT](LICENSE)
