@@ -20,7 +20,7 @@ export function useOrders() {
   const openOrderId = useState<number | null>('open-order', () => null)
   /** Stages that have just moved, for a short highlight on the board. */
   const movedStages = useState<number[]>('moved-stages', () => [])
-  /** Grows with every list request, so only the newest answer is used. */
+  /** Grows with every request for a list or an order, so only the newest answer is used. */
   const requests = useState<Record<string, number>>('order-requests', () => ({}))
 
   function accept(order: Order) {
@@ -57,8 +57,12 @@ export function useOrders() {
   }
 
   async function loadOrder(id: number) {
+    // Another closed day changes the dates but not the version, so the version alone does not tell which answer is newer.
+    const key = `order-${id}`
+    const request = (requests.value[key] ?? 0) + 1
+    requests.value[key] = request
     const result = await useApi().get<{ data: Order }>(`/api/orders/${id}`)
-    if (result.ok) accept(result.data.data)
+    if (result.ok && requests.value[key] === request) accept(result.data.data)
     return result
   }
 

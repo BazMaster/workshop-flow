@@ -8,7 +8,7 @@ Only the latest release gets fixes.
 
 ## Before you put real data into it
 
-v0.1.0 is a prototype. It has not had an outside security review.
+This is a prototype. It has not had an outside security review.
 
 - Start with an empty database and `DEMO_MODE=false`. In demo mode anybody who opens the page can enter as a manager.
 - Set your own `DB_PASSWORD` before the first start.
@@ -19,7 +19,7 @@ v0.1.0 is a prototype. It has not had an outside security review.
 ## What is protected, and how
 
 - The server checks every action by role, including live channels. The table is in [docs/permissions.md](docs/permissions.md).
-- Live messages carry only an order id and a version number.
+- Live messages carry only an order id and a version number, or the fact that the calendar changed.
 - Uploads: up to 10 MB, a short list of types, the content is checked against the extension. Files are always sent as downloads. There is **no virus scan**.
 - Sign-in attempts are limited. There is no second factor and no password reset by email.
 - History cannot be changed through the application, and a database trigger refuses changes. The owner of the database can still remove the trigger.

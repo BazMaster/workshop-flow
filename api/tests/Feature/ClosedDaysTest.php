@@ -62,6 +62,7 @@ test('a day that is open cannot be opened again', function () {
 
     $this->deleteJson('/api/closed-days/2026-03-04')->assertNotFound();
     $this->deleteJson('/api/closed-days/2026-02-31')->assertNotFound();
+    $this->deleteJson('/api/closed-days/0000-01-01')->assertNotFound();
 });
 
 test('everybody sees who closed and opened which days', function () {

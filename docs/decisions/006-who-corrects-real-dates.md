@@ -11,6 +11,6 @@
 
 A correction does not start or finish a stage. The state changes only with a tap, so there is one way to do it.
 
-Impossible days are refused by the server: in the future, a finish before the start, or an overlap with the stages before and after. To move two neighbours later, correct the second one first; the message says so.
+Impossible days are refused by the server: in the future, a finish before the start, or an overlap with the stages before and after. To move two neighbours later, correct the second one first; to move them earlier, the first one. The message says which.
 
 **Cost.** A worker has to tell the manager. If workshops say that this is too slow, the rule is one line in `StagePolicy`.

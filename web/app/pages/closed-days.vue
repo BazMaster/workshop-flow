@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ClosedDay, ClosedDays } from '~/types/api'
 import type { ApiResult } from '~/utils/apiClient'
-import { describeClosedDayChange, formatDayWithYear } from '~/utils/closedDays'
+import { describeClosedDayChange, openedText } from '~/utils/closedDays'
 import { formatMoment } from '~/utils/calendar'
 
 useHead({ title: 'Closed days · Workshop Flow' })
@@ -70,8 +70,13 @@ async function close() {
   }
 }
 
-function open({ day }: ClosedDay) {
-  void save(useApi().delete(`/api/closed-days/${day}`), `${formatDayWithYear(day)} is a working day again.`)
+async function open({ day }: ClosedDay) {
+  const shown = coming.value.some(closed => closed.day === day) ? coming.value : past.value
+  const next = shown[shown.findIndex(closed => closed.day === day) + 1]
+  if (!await save(useApi().delete(`/api/closed-days/${day}`), openedText(day))) return
+  // The pressed button is gone. The focus goes to the next day, so a whole break can be opened with a keyboard.
+  await nextTick()
+  document.getElementById(next ? `open-${next.day}` : 'coming-title')?.focus()
 }
 </script>
 
@@ -119,9 +124,11 @@ function open({ day }: ClosedDay) {
             type="date"
             required
             :aria-invalid="!!errors.from"
+            :aria-describedby="errors.from ? 'closed-from-error' : undefined"
           >
           <p
             v-if="errors.from"
+            id="closed-from-error"
             class="error-text"
           >
             {{ errors.from.join(' ') }}
@@ -137,9 +144,11 @@ function open({ day }: ClosedDay) {
             :min="from"
             required
             :aria-invalid="!!errors.to"
+            :aria-describedby="errors.to ? 'closed-to-error' : undefined"
           >
           <p
             v-if="errors.to"
+            id="closed-to-error"
             class="error-text"
           >
             {{ errors.to.join(' ') }}
@@ -164,7 +173,10 @@ function open({ day }: ClosedDay) {
       </form>
 
       <section aria-labelledby="coming-title">
-        <h2 id="coming-title">
+        <h2
+          id="coming-title"
+          tabindex="-1"
+        >
           Coming
         </h2>
         <p
@@ -196,7 +208,7 @@ function open({ day }: ClosedDay) {
         aria-labelledby="changes-title"
       >
         <h2 id="changes-title">
-          Who changed what
+          Latest changes
         </h2>
         <ul class="changes">
           <li

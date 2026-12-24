@@ -39,7 +39,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('closed-days', [ClosedDayController::class, 'index']);
     Route::post('closed-days', [ClosedDayController::class, 'store']);
-    Route::delete('closed-days/{day}', [ClosedDayController::class, 'destroy'])->where('day', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    Route::delete('closed-days/{day}', [ClosedDayController::class, 'destroy'])->where('day', '[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}');
 
     Route::post('orders/{order}/files', [FileController::class, 'store']);
     Route::post('files/{file}/versions', [FileController::class, 'storeVersion']);

@@ -63,12 +63,27 @@ it('shows the plain board again after the link to it', async () => {
   expect(wrapper.find<HTMLInputElement>('.search').element.value).toBe('')
 })
 
-it('keeps every letter that is typed fast', async () => {
+it('keeps letters that are typed while the address is changing', async () => {
   const { wrapper } = await openBoard('/')
   const search = wrapper.find<HTMLInputElement>('.search')
-  void search.setValue('s')
-  void search.setValue('si')
-  await search.setValue('sig')
-  await addressBecomes('/?search=sig')
-  expect(search.element.value).toBe('sig')
+  await search.setValue('s')
+  await addressBecomes('/?search=s')
+  // This letter is typed after the address got the first one, and before the page hears about it.
+  const stop = useRouter().afterEach(() => void search.setValue('sign'))
+  await search.setValue('si')
+  await addressBecomes('/?search=si')
+  stop()
+  await flushPromises()
+  expect(search.element.value).toBe('sign')
+  await addressBecomes('/?search=sign')
+})
+
+it('does not write a search into the address of another page', async () => {
+  const { wrapper } = await openBoard('/')
+  await wrapper.find('.search').setValue('sign')
+  wrapper.unmount()
+  mounted = undefined
+  await useRouter().push('/shop')
+  await new Promise(resolve => setTimeout(resolve, 400))
+  expect(useRouter().currentRoute.value.fullPath).toBe('/shop')
 })

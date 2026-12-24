@@ -1,11 +1,11 @@
 # Roadmap
 
-v0.1.0 is a prototype. The order below is a guess; feedback from real workshops decides.
+v0.2.0 is still a prototype: no real workshop has used it yet. The order below is a guess; feedback from real workshops decides.
 
-## 0.2: daily use
+Done in 0.2.0: corrected real dates, the "Closed days" page.
 
-- Correct real start and finish dates. A forgotten "Start" tap is the most likely daily problem.
-- A screen for holidays and closed days (now it is a configuration value).
+## 0.3: daily use
+
 - Order templates: "shop counter" with its usual stages.
 - Workers upload photos, for example of damage.
 - A screen for managing people (now it is a command).

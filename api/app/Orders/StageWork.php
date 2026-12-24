@@ -172,7 +172,7 @@ final readonly class StageWork
         foreach ($stage->dependencies as $before) {
             $this->require(
                 ! $before->finished_on?->isAfter($startedOn),
-                "{$before->name} was finished on {$before->finished_on?->toString()}, and {$stage->name} cannot start before that.",
+                "{$before->name} was finished on {$before->finished_on?->toString()}, and {$stage->name} cannot start before that. If that day is wrong, correct {$before->name} first.",
                 'startedOn',
             );
         }

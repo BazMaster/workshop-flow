@@ -34,7 +34,7 @@ it('shows coming days, past days and who changed them', async () => {
   expect(wrapper.find('[aria-labelledby=coming-title]').text()).toContain('Fri 3 Apr 2026')
   expect(wrapper.find('[aria-labelledby=coming-title]').text()).not.toContain('New Year')
   expect(wrapper.find('details').text()).toContain('Thu 1 Jan 2026')
-  expect(wrapper.text()).toContain('Taken from the settings file: Thu 1 Jan 2026 – Fri 3 Apr 2026 (2 days)')
+  expect(wrapper.text()).toContain('Taken from the settings file: Thu 1 Jan 2026, Fri 3 Apr 2026 (2 days)')
 })
 
 it('closes one day: the last day follows the first', async () => {
@@ -60,6 +60,28 @@ it('opens a day again', async () => {
   await flushPromises()
   expect(api.writes()).toEqual([{ method: 'DELETE', path: '/api/closed-days/2026-04-03', body: undefined }])
   expect(wrapper.text()).toContain('No closed days are planned')
+})
+
+it('moves the focus to the next day after one is opened', async () => {
+  const days = [{ day: '2026-04-02', name: null }, { day: '2026-04-03', name: null }]
+  const { wrapper } = await openPage(list({ days }), { writes: [{ data: { data: list({ days: days.slice(1) }) } }] })
+  document.body.append(wrapper.element)
+  await wrapper.find('#open-2026-04-02').trigger('click')
+  await vi.waitFor(() => expect(document.activeElement?.id).toBe('open-2026-04-03'))
+})
+
+it('loads the list again when another manager changes it, and drops an older answer', async () => {
+  const { wrapper } = await openPage(list())
+  const change = { ...list().changes[0]!, id: 2, actor: 'Tom Reed' }
+  fakeApi({ reads: { '/api/closed-days': { data: list({ days: [{ day: '2026-05-01', name: 'May Day' }], changes: [change] }) } } })
+  useLive().calendarChanges.value++
+  await vi.waitFor(() => expect(wrapper.text()).toContain('May Day'))
+
+  const old = fakeApi({ reads: { '/api/closed-days': { data: list() } } })
+  useLive().calendarChanges.value++
+  await vi.waitFor(() => expect(old.calls).toHaveLength(1))
+  await flushPromises()
+  expect(wrapper.text()).toContain('May Day')
 })
 
 it('keeps the typed days when the server refuses them', async () => {

@@ -52,10 +52,15 @@ jobs:
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
 
+  # One job for each browser. They run at the same time, so three browsers take about as long as one.
   e2e:
-    name: End to end
+    name: End to end (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v7
       - name: Start the project as in the README
@@ -67,11 +72,11 @@ jobs:
           cache-dependency-path: e2e/package-lock.json
       - run: npm ci
         working-directory: e2e
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: e2e
       - run: npm run typecheck
         working-directory: e2e
-      - run: npm test
+      - run: npm test -- --project=${{ matrix.browser }}
         working-directory: e2e
       - name: Logs of the project
         if: failure()
@@ -79,6 +84,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: e2e/test-results
           retention-days: 7

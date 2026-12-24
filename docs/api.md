@@ -37,6 +37,8 @@ The TypeScript source is [`web/app/types/api.ts`](../web/app/types/api.ts).
 
 A `Plan` is the whole order form: `title`, `customer`, `customerContact`, `internalNote`, `startDate`, `dueDate`, `stages[]`. Each stage has a `key`, `name`, `team`, `durationDays`, `notBefore` and `dependsOn` (a list of keys). The key of an existing stage is its id as a string; a new stage has any other key, for example `new-1`. Stages missing from the list are removed.
 
+`ClosedDays` has `days` (all of them, the earliest first), `changes` (the last 50, newest first) and `can.edit`.
+
 ## Errors
 
 | Status | When | Body |

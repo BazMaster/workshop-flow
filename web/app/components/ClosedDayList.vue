@@ -16,6 +16,7 @@ const emit = defineEmits<{ open: [day: ClosedDay] }>()
       <span class="name">{{ closed.name }}</span>
       <button
         v-if="canEdit"
+        :id="`open-${closed.day}`"
         class="button small"
         type="button"
         :disabled="busy"

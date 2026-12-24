@@ -1,5 +1,8 @@
 import { filterFromQuery, filterToQuery } from '~/utils/orders'
 
+/** Safari refuses more than 100 changes of the address in a short time, so a search is written after a pause. */
+const TYPING_PAUSE_MS = 250
+
 /** The tab and the filters of the board. They live in the address, so a reload, Back and a shared link keep them. */
 export function useBoardFilter() {
   const route = useRoute()
@@ -13,12 +16,22 @@ export function useBoardFilter() {
   /** What this page wrote last. Its own change must not come back and replace letters typed after it. */
   let written = JSON.stringify(query.value)
 
-  watch(query, (now) => {
-    const text = JSON.stringify(now)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // This page may be gone when the pause ends, and the address of another page must not change.
+  onScopeDispose(() => clearTimeout(timer))
+
+  function write() {
+    clearTimeout(timer)
+    const text = JSON.stringify(query.value)
     if (text === written) return
     written = text
-    // Replaced, not added: Back leaves the board instead of walking through every letter of a search.
-    void router.replace({ query: now })
+    // Replaced, not added: Back leaves the board instead of walking through every step of a search.
+    void router.replace({ query: query.value })
+  }
+  watch([state, lateOnly], write)
+  watch(search, () => {
+    clearTimeout(timer)
+    timer = setTimeout(write, TYPING_PAUSE_MS)
   })
 
   // The address changed without this page: Back, or the "Board" link.
