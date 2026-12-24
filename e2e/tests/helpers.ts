@@ -15,7 +15,8 @@ export interface Order {
 /** Opens a separate browser window, as another person would have, and enters with the demo button. */
 export async function enterAs(browser: Browser, role: Role, options: { phone?: boolean } = {}): Promise<Page> {
   const context = await browser.newContext(options.phone
-    ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+    // Playwright cannot imitate a phone in Firefox completely, so there it is a small touch screen.
+    ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: browser.browserType().name() !== 'firefox' }
     : {})
   const page = await context.newPage()
   await page.goto('/')

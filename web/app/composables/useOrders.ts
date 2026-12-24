@@ -20,8 +20,11 @@ export function useOrders() {
   const openOrderId = useState<number | null>('open-order', () => null)
   /** Stages that have just moved, for a short highlight on the board. */
   const movedStages = useState<number[]>('moved-stages', () => [])
-  /** Grows with every list request, so only the newest answer is used. */
+  /** Grows with every request for a list or an order, so only the newest answer is used. */
   const requests = useState<Record<string, number>>('order-requests', () => ({}))
+
+  /** Grows when a person leaves. An answer for the previous person may have fields that the next one must not see. */
+  const visits = useState<number>('order-visits', () => 0)
 
   function accept(order: Order) {
     const next = withNewer(orders.value, order)
@@ -57,8 +60,17 @@ export function useOrders() {
   }
 
   async function loadOrder(id: number) {
+    // Another closed day changes the dates but not the version, so the version alone does not tell which answer is newer.
+    const key = `order-${id}`
+    const request = (requests.value[key] ?? 0) + 1
+    requests.value[key] = request
+    const visit = visits.value
     const result = await useApi().get<{ data: Order }>(`/api/orders/${id}`)
-    if (result.ok) accept(result.data.data)
+    if (!result.ok || visit !== visits.value) return result
+    // An older answer is still better than nothing or than an older version.
+    const order = result.data.data
+    const isNewest = requests.value[key] === request
+    if (isNewest || (orders.value[id]?.version ?? 0) < order.version) accept(order)
     return result
   }
 
@@ -72,7 +84,14 @@ export function useOrders() {
     await Promise.all([...states.map(loadList), ...(open === null ? [] : [loadOrder(open)])])
   }
 
+  /** After a new day or another closed day: holidays are in the session, and the dates of all orders may be new. */
+  async function refreshCalendar() {
+    await useSession().loadSession()
+    if (useSession().user.value) await refreshVisible()
+  }
+
   function forgetOrders() {
+    visits.value++
     orders.value = {}
     lists.value = {}
     movedStages.value = []
@@ -80,5 +99,5 @@ export function useOrders() {
     for (const state of Object.keys(requests.value)) requests.value[state] = (requests.value[state] ?? 0) + 1
   }
 
-  return { orders, lists, openOrderId, movedStages, accept, loadList, loadOrder, refreshVisible, forgetOrders }
+  return { orders, lists, openOrderId, movedStages, accept, loadList, loadOrder, refreshVisible, refreshCalendar, forgetOrders }
 }

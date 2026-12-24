@@ -4,23 +4,21 @@ State on 2026-12-24.
 
 ## Done and verified
 
-- **Whole scope of v0.1.0** from [PLAN.md](PLAN.md), stages 1 to 6.
-- API: 204 tests pass, Larastan level 8 and Pint are clean. Eight deliberate breaks of the code were each caught by a test.
-- Web: 88 tests pass, types and ESLint are clean.
-- End to end: 8 scenarios pass against the project started with `docker compose up --build --wait`, locally and in CI.
-- Use without demo mode: own database password, first person added by command, sign-in works, demo sign-in is closed.
-- **Release v0.1.0**: installed from its archive, and all 8 end-to-end scenarios pass against it.
-- A new user, given only the README, started a fresh copy and did every step in it.
-- Independent code review: two serious and six minor findings, then three minor ones after the fixes. All are fixed.
-- Exploratory testing: dates of 6 orders compared with a separate calculation, parallel requests, every action as every role, phone width. No serious failure. Eight of ten minor ones are fixed, two are open issues.
+- **Scope of v0.2.0:** a manager corrects real dates, the "Closed days" page replaces `WORKSHOP_HOLIDAYS`, the board keeps its tab and filters in the address (issue 3), a wrong day in the old setting is explained (issue 4), end-to-end tests in three browsers (issue 5).
+- API: 251 tests pass, Larastan level 8 and Pint are clean. Eleven deliberate breaks of the new code were each caught by a test.
+- Web: 112 tests pass, types and ESLint are clean. Deliberate breaks of the new code were each caught.
+- End to end: 11 scenarios in Chromium, Firefox and WebKit against the project started with Docker.
+- **Update from v0.1.0** with the demo data and two holidays in `.env`: orders, forecasts, history and holidays are identical before and after. A wrong day stops the update with a message and changes nothing. A later start without the setting keeps the days. The backup and the way back from the README were tried too.
+- Independent code review in three rounds. The first found nothing serious; the second found one serious mistake in the fixes (an order page could stay empty after a slow answer). All findings are fixed.
+- v0.1.0: use without demo mode, a walk by a new user, exploratory testing.
 
 ## Not verified
 
-- Real phones, and browsers other than Chromium.
+- Real phones and Safari itself. WebKit in the tests is the engine of Safari, not Safari.
 - A page left open over midnight.
 - Work behind a real HTTPS proxy.
 - Use by a real workshop.
 
 ## Next
 
-v0.1.0 is released. Next: the open issues and [ROADMAP.md](ROADMAP.md).
+Release v0.2.0. Then the open issues and [ROADMAP.md](ROADMAP.md).

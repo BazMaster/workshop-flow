@@ -13,7 +13,7 @@ export function stage(overrides: Partial<Stage> & Pick<Stage, 'id' | 'name'>): S
     notBefore: null, holdUntil: null, holdReason: null, dependsOn: [],
     start: '2026-03-04', finish: '2026-03-04', baselineStart: '2026-03-04', baselineFinish: '2026-03-04',
     movedDays: 0,
-    can: { start: false, finish: false, delay: false, hold: false, stepBack: false },
+    can: { start: false, finish: false, delay: false, hold: false, stepBack: false, correctDates: false },
     ...overrides,
   }
 }
@@ -28,27 +28,27 @@ export function exampleOrder(overrides: Partial<Order> = {}): Order {
       stage({
         id: 11, name: 'Drawing', team: 'design', status: 'done', durationDays: 2,
         start: '2026-03-02', finish: '2026-03-03', baselineStart: '2026-03-02', baselineFinish: '2026-03-03',
-        can: { start: false, finish: false, delay: false, hold: false, stepBack: false },
+        can: { start: false, finish: false, delay: false, hold: false, stepBack: false, correctDates: false },
       }),
       stage({
         id: 12, name: 'Cutting', status: 'in_progress', durationDays: 2, dependsOn: [11],
         start: '2026-03-04', finish: '2026-03-05', baselineStart: '2026-03-04', baselineFinish: '2026-03-05',
-        can: { start: false, finish: true, delay: true, hold: false, stepBack: true },
+        can: { start: false, finish: true, delay: true, hold: false, stepBack: true, correctDates: true },
       }),
       stage({
         id: 13, name: 'Sign lettering', status: 'in_progress', durationDays: 3, dependsOn: [11],
         start: '2026-03-04', finish: '2026-03-06', baselineStart: '2026-03-04', baselineFinish: '2026-03-06',
-        can: { start: false, finish: true, delay: true, hold: false, stepBack: true },
+        can: { start: false, finish: true, delay: true, hold: false, stepBack: true, correctDates: true },
       }),
       stage({
         id: 14, name: 'Painting', durationDays: 2, dependsOn: [12],
         start: '2026-03-06', finish: '2026-03-09', baselineStart: '2026-03-06', baselineFinish: '2026-03-09',
-        can: { start: false, finish: false, delay: false, hold: true, stepBack: false },
+        can: { start: false, finish: false, delay: false, hold: true, stepBack: false, correctDates: false },
       }),
       stage({
         id: 15, name: 'Assembly', durationDays: 1, dependsOn: [14, 13],
         start: '2026-03-10', finish: '2026-03-10', baselineStart: '2026-03-10', baselineFinish: '2026-03-10',
-        can: { start: false, finish: false, delay: false, hold: true, stepBack: false },
+        can: { start: false, finish: false, delay: false, hold: true, stepBack: false, correctDates: false },
       }),
     ],
     files: [],

@@ -13,7 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: [] }>()
 
-type FormName = 'delay' | 'hold' | 'step_back'
+type FormName = 'delay' | 'hold' | 'step_back' | 'dates'
 
 const actions = useStageActions()
 const { today } = useWorkshop()
@@ -33,6 +33,8 @@ const days = ref(props.proposal?.form === 'delay' ? props.proposal.days : Math.m
 const until = ref(props.proposal?.form === 'hold'
   ? props.proposal.until
   : stage.value?.holdUntil ?? addDays(today.value, 1))
+const startedOn = ref('')
+const finishedOn = ref('')
 const reason = ref((props.proposal?.form === 'hold' ? stage.value?.holdReason : stage.value?.delayReason) ?? '')
 
 const busy = ref(false)
@@ -50,9 +52,16 @@ watch(form, async () => {
   dialog.value?.querySelector<HTMLElement>('.form, .buttons')?.focus()
 })
 
+/** Somebody finished the stage while the form was open: the form now asks for the real finish, not for the forecast. */
+watch(() => stage.value?.status, () => {
+  finishedOn.value = stage.value?.finish ?? ''
+})
+
 function openForm(name: FormName) {
   form.value = name
   reason.value = (name === 'hold' ? stage.value?.holdReason : name === 'delay' ? stage.value?.delayReason : null) ?? ''
+  startedOn.value = stage.value?.start ?? ''
+  finishedOn.value = stage.value?.finish ?? ''
   problem.value = null
   errors.value = {}
 }
@@ -90,6 +99,12 @@ function saveHold() {
 }
 function clearHold() {
   if (stage.value) void run(actions.hold(props.order, stage.value, version.value, null, ''))
+}
+function saveDates() {
+  if (!stage.value) return
+  // The finish of work in progress is only a forecast, so it is not sent.
+  const finish = stage.value.status === 'done' ? finishedOn.value : null
+  void run(actions.correctDates(props.order, stage.value, version.value, startedOn.value, finish, reason.value.trim()))
 }
 function stepBack(why: string) {
   if (stage.value) void run(actions.stepBack(props.order, stage.value, version.value, why))
@@ -337,6 +352,93 @@ function stepBack(why: string) {
         </div>
       </form>
 
+      <form
+        v-else-if="form === 'dates' && stage.can.correctDates"
+        class="form"
+        tabindex="-1"
+        @submit.prevent="saveDates"
+      >
+        <h3>Correct the dates</h3>
+        <p class="hint">
+          For a button that was pressed late. The stages after this one move to fit the real dates.
+        </p>
+        <div class="field">
+          <label :for="`${id}-started`">Really started on</label>
+          <input
+            :id="`${id}-started`"
+            v-model="startedOn"
+            class="input"
+            type="date"
+            :max="today"
+            required
+            :aria-invalid="!!errors.startedOn"
+            :aria-describedby="errors.startedOn ? `${id}-started-error` : undefined"
+          >
+          <p
+            v-if="errors.startedOn"
+            :id="`${id}-started-error`"
+            class="error-text"
+          >
+            {{ errors.startedOn.join(' ') }}
+          </p>
+        </div>
+        <div
+          v-if="stage.status === 'done'"
+          class="field"
+        >
+          <label :for="`${id}-finished`">Really finished on</label>
+          <input
+            :id="`${id}-finished`"
+            v-model="finishedOn"
+            class="input"
+            type="date"
+            :max="today"
+            required
+            :aria-invalid="!!errors.finishedOn"
+            :aria-describedby="errors.finishedOn ? `${id}-finished-error` : undefined"
+          >
+          <p
+            v-if="errors.finishedOn"
+            :id="`${id}-finished-error`"
+            class="error-text"
+          >
+            {{ errors.finishedOn.join(' ') }}
+          </p>
+        </div>
+        <div class="field">
+          <label :for="`${id}-dates-reason`">Why was the date wrong?</label>
+          <textarea
+            :id="`${id}-dates-reason`"
+            v-model="reason"
+            class="input"
+            rows="2"
+            maxlength="500"
+            required
+          />
+          <p
+            v-if="errors.reason"
+            class="error-text"
+          >
+            {{ errors.reason.join(' ') }}
+          </p>
+        </div>
+        <div class="actions">
+          <button
+            class="button primary"
+            :disabled="busy"
+          >
+            Save the dates
+          </button>
+          <button
+            class="button quiet"
+            type="button"
+            @click="form = null"
+          >
+            Back
+          </button>
+        </div>
+      </form>
+
       <ReasonForm
         v-else-if="form === 'step_back' && stage.can.stepBack"
         class="form"
@@ -397,6 +499,14 @@ function stepBack(why: string) {
           @click="clearHold"
         >
           Remove the hold
+        </button>
+        <button
+          v-if="stage.can.correctDates"
+          class="button"
+          type="button"
+          @click="openForm('dates')"
+        >
+          Correct the dates
         </button>
         <button
           v-if="stage.can.stepBack"

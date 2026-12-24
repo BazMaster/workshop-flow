@@ -27,6 +27,9 @@ async function leave() {
       <NuxtLink to="/shop">
         Team work
       </NuxtLink>
+      <NuxtLink to="/closed-days">
+        Closed days
+      </NuxtLink>
     </nav>
     <LiveStatus class="status" />
     <div class="person">

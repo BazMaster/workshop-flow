@@ -85,6 +85,7 @@ function describeAction(entry: HistoryEntry): string {
     case 'stage.held': return valueOf('holdUntil') === null
       ? `removed the hold from ${stage}`
       : `put ${stage} on hold`
+    case 'stage.dates_corrected': return `corrected the dates of ${stage}`
     case 'file.added': return 'added a file'
     case 'file.version_added': return 'added a new version of a file'
   }

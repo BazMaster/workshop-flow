@@ -33,7 +33,7 @@ describe('the buttons follow the rights sent by the server', () => {
 
   it('shows no action when nothing is allowed', async () => {
     const { wrapper, button } = await open(11)
-    for (const text of ['Start', 'Finish', 'Report a delay', 'Cannot start yet', 'Move one step back']) {
+    for (const text of ['Start', 'Finish', 'Report a delay', 'Cannot start yet', 'Correct the dates', 'Move one step back']) {
       expect(button(text)).toBeUndefined()
     }
     expect(wrapper.text()).toContain('nothing you can change')
@@ -93,6 +93,43 @@ describe('reporting a delay', () => {
     expect(wrapper.find('[role=alert]').text()).toContain('cannot be reached')
     expect(wrapper.find('textarea').element.value).toBe('No power')
     expect(wrapper.emitted('close')).toBeUndefined()
+  })
+})
+
+describe('correcting the dates', () => {
+  it('sends only the start of work in progress, because its finish is a forecast', async () => {
+    const api = fakeApi({ writes: [{ data: { data: lateOrder() } }] })
+    const { wrapper, button } = await open(12)
+    await button('Correct the dates')?.trigger('click')
+    const inputs = wrapper.findAll<HTMLInputElement>('input[type=date]')
+    expect(inputs.map(input => input.element.value)).toEqual(['2026-03-04'])
+    expect(inputs[0]?.attributes('max')).toBe('2026-03-04')
+
+    await inputs[0]?.setValue('2026-03-03')
+    await wrapper.find('textarea').setValue('Forgot to tap')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(api.writes()).toEqual([{
+      method: 'PUT', path: '/api/stages/12/dates',
+      body: { version: 4, startedOn: '2026-03-03', finishedOn: null, reason: 'Forgot to tap' },
+    }])
+    expect(wrapper.emitted('close')).toHaveLength(1)
+  })
+
+  it('asks for both days of a done stage and marks the one that is impossible', async () => {
+    const order = exampleOrder()
+    order.stages[0]!.can.correctDates = true
+    fakeApi({ writes: [{ status: 422, data: { message: 'Correct Cutting first.', errors: { finishedOn: ['Correct Cutting first.'] } } }] })
+    const { wrapper, button } = await open(11, null, order)
+    await button('Correct the dates')?.trigger('click')
+    const [start, finish] = wrapper.findAll<HTMLInputElement>('input[type=date]')
+    expect([start?.element.value, finish?.element.value]).toEqual(['2026-03-02', '2026-03-03'])
+
+    await wrapper.find('textarea').setValue('Forgot to tap')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(finish?.attributes('aria-invalid')).toBe('true')
+    expect(start?.attributes('aria-invalid')).toBe('false')
   })
 })
 

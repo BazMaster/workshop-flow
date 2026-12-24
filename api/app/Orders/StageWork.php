@@ -126,6 +126,67 @@ final readonly class StageWork
     }
 
     /**
+     * For a forgotten or late tap. It changes when the work happened, not whether it happened:
+     * a stage in progress has no finish day, and a done stage must have one.
+     */
+    public function correctDates(Stage $stage, Person $person, int $seenVersion, Day $startedOn, ?Day $finishedOn, string $reason): Order
+    {
+        return $this->change($stage, $person, $seenVersion, function (Stage $stage) use ($startedOn, $finishedOn, $reason): ?Entry {
+            $status = $stage->status();
+            $this->require($status !== StageStatus::ToDo, "{$stage->name} has not started. Start it first, then correct the day.");
+            $this->require($status !== StageStatus::InProgress || $finishedOn === null, "{$stage->name} is still in progress. Finish it first, then correct the day.", 'finishedOn');
+            $this->require($status !== StageStatus::Done || $finishedOn !== null, "{$stage->name} is done, so it needs a finish day.", 'finishedOn');
+            $this->checkOrderOfDays($stage, $startedOn, $finishedOn);
+
+            $changes = [];
+
+            foreach ([
+                'startedOn' => [$stage->started_on, $startedOn],
+                'finishedOn' => [$stage->finished_on, $finishedOn],
+            ] as $field => [$from, $to]) {
+                if ($from?->toString() !== $to?->toString()) {
+                    $changes[] = new Change($field, $stage->name, $from?->toString(), $to?->toString());
+                }
+            }
+
+            if ($changes === []) {
+                return null;
+            }
+
+            $stage->started_on = $startedOn;
+            $stage->finished_on = $finishedOn;
+
+            return new Entry(Action::StageDatesCorrected, $stage->name, $reason, $changes);
+        });
+    }
+
+    /** Work cannot happen in the future, end before it starts, or overlap the stages before and after it. */
+    private function checkOrderOfDays(Stage $stage, Day $startedOn, ?Day $finishedOn): void
+    {
+        $today = $this->workshop->today();
+        $this->require(! $startedOn->isAfter($today), 'The start is in the future.', 'startedOn');
+        $this->require(! $finishedOn?->isAfter($today), 'The finish is in the future.', 'finishedOn');
+        $this->require($finishedOn === null || ! $startedOn->isAfter($finishedOn), 'The finish is before the start.', 'finishedOn');
+
+        // The same day is possible: people start a stage right after the one before it is finished.
+        foreach ($stage->dependencies as $before) {
+            $this->require(
+                ! $before->finished_on?->isAfter($startedOn),
+                "{$before->name} was finished on {$before->finished_on?->toString()}, and {$stage->name} cannot start before that. If that day is wrong, correct {$before->name} first.",
+                'startedOn',
+            );
+        }
+
+        foreach ($stage->dependents as $next) {
+            $this->require(
+                $next->started_on === null || ! $finishedOn?->isAfter($next->started_on),
+                "{$next->name} started on {$next->started_on?->toString()}, and {$stage->name} must be finished by then. Correct {$next->name} first.",
+                'finishedOn',
+            );
+        }
+    }
+
+    /**
      * @param  Closure(Stage): (Entry|null)  $change
      */
     private function change(Stage $stage, Person $person, int $seenVersion, Closure $change): Order
@@ -143,10 +204,10 @@ final readonly class StageWork
         });
     }
 
-    private function require(bool $condition, string $message): void
+    private function require(bool $condition, string $message, string $field = 'stage'): void
     {
         if (! $condition) {
-            throw ValidationException::withMessages(['stage' => $message]);
+            throw ValidationException::withMessages([$field => $message]);
         }
     }
 }

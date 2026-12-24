@@ -19,6 +19,12 @@ use Illuminate\Support\Str;
 
 final class WorkshopServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // One instance per request, so a board of many orders reads the closed days once.
+        $this->app->scoped(ClosedDays::class);
+    }
+
     public function boot(): void
     {
         // Loading in a loop, misspelled attributes and unfillable input are errors, not silent surprises, while developing.
@@ -33,6 +39,7 @@ final class WorkshopServiceProvider extends ServiceProvider
 
         Gate::policy(Order::class, OrderPolicy::class);
         Gate::policy(Stage::class, StagePolicy::class);
+        Gate::policy(ClosedDay::class, ClosedDayPolicy::class);
 
         RateLimiter::for('sign-in', function (Request $request): array {
             $email = $request->input('email');

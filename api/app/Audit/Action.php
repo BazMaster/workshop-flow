@@ -15,6 +15,7 @@ enum Action: string
     case StageSteppedBack = 'stage.stepped_back';
     case StageDelayed = 'stage.delayed';
     case StageHeld = 'stage.held';
+    case StageDatesCorrected = 'stage.dates_corrected';
     case FileAdded = 'file.added';
     case FileVersionAdded = 'file.version_added';
 }

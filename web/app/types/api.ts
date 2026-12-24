@@ -24,7 +24,7 @@ export interface Session {
     /** Every day and time on the screen is in this zone, as "today" is. */
     timeZone: string
     today: Day
-    /** Holidays from the configuration. Saturday and Sunday are always closed. */
+    /** Closed days from the "Closed days" page. Saturday and Sunday are always closed. */
     holidays: Day[]
   }
   /** Null when nobody is signed in. */
@@ -55,7 +55,7 @@ export interface Stage {
   /** Working days between the baseline finish and the current finish. Negative means earlier. */
   movedDays: number
   /** What the signed-in person may do right now, by role and by state. */
-  can: { start: boolean, finish: boolean, delay: boolean, hold: boolean, stepBack: boolean }
+  can: { start: boolean, finish: boolean, delay: boolean, hold: boolean, stepBack: boolean, correctDates: boolean }
 }
 
 export interface FileVersion {
@@ -125,6 +125,7 @@ export type HistoryAction =
   | 'stage.stepped_back'
   | 'stage.delayed'
   | 'stage.held'
+  | 'stage.dates_corrected'
   | 'file.added'
   | 'file.version_added'
 
@@ -150,6 +151,30 @@ export interface HistoryEntry {
   forecastAfter: Day | null
   orderVersion: number
   createdAt: Moment
+}
+
+export interface ClosedDay {
+  day: Day
+  name: string | null
+}
+
+export interface ClosedDayChange {
+  id: number
+  action: 'closed' | 'opened'
+  /** Null for days that came from the settings file of v0.1. */
+  actor: string | null
+  /** Working days, the earliest first. */
+  days: Day[]
+  name: string | null
+  createdAt: Moment
+}
+
+export interface ClosedDays {
+  /** The earliest first. */
+  days: ClosedDay[]
+  /** Newest first. */
+  changes: ClosedDayChange[]
+  can: { edit: boolean }
 }
 
 /** Body of a 409 answer. */

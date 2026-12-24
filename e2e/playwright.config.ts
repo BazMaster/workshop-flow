@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const viewport = { width: 1440, height: 900 }
+
 /** The project must be running: docker compose up --build --wait */
 export default defineConfig({
   testDir: 'tests',
@@ -9,9 +11,13 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: process.env.WORKSHOP_URL ?? 'http://localhost:8150',
-    ...devices['Desktop Chrome'],
-    viewport: { width: 1440, height: 900 },
-    trace: 'retain-on-failure',
+    // Recording makes WebKit on Windows so slow that scenarios time out. Add --trace=on to get one locally.
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
     screenshot: 'only-on-failure',
   },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport } },
+  ],
 })

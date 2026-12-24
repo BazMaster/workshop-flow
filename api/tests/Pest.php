@@ -81,7 +81,7 @@ function stage(Order $order, string $name): Stage
 /** Does something with a stage as the manager, with the current version of the order. */
 function act(Order $order, string $stage, string $action, array $body = []): TestResponse
 {
-    $method = in_array($action, ['delay', 'hold'], true) ? 'putJson' : 'postJson';
+    $method = in_array($action, ['delay', 'hold', 'dates'], true) ? 'putJson' : 'postJson';
 
     return test()->actingAs(manager())->{$method}(
         '/api/stages/'.stage($order, $stage)->id.'/'.$action,

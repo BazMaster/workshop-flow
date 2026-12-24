@@ -29,6 +29,12 @@ dataset('actions', [
     'hold a design stage' => ['PUT', '/api/stages/{design}/hold', [Role::Manager, Role::Designer]],
     'hold a shop stage' => ['PUT', '/api/stages/{shop}/hold', [Role::Manager, Role::Worker]],
     'move a stage back' => ['POST', '/api/stages/{shop}/step-back', [Role::Manager]],
+    'correct the dates of an office stage' => ['PUT', '/api/stages/{office}/dates', [Role::Manager]],
+    'correct the dates of a design stage' => ['PUT', '/api/stages/{design}/dates', [Role::Manager]],
+    'correct the dates of a shop stage' => ['PUT', '/api/stages/{shop}/dates', [Role::Manager]],
+    'close a day' => ['POST', '/api/closed-days', [Role::Manager]],
+    'open a closed day' => ['DELETE', '/api/closed-days/2026-03-06', [Role::Manager]],
+    'see the closed days' => ['GET', '/api/closed-days', [Role::Manager, Role::Designer, Role::Worker]],
     'upload a file' => ['POST', '/api/orders/{order}/files', [Role::Manager, Role::Designer]],
     'upload a new version' => ['POST', '/api/files/{file}/versions', [Role::Manager, Role::Designer]],
     'see the board' => ['GET', '/api/orders', [Role::Manager, Role::Designer, Role::Worker]],
@@ -46,6 +52,7 @@ function realUrl(string $url): string
         'version' => 1, 'file' => picture(),
     ])->assertCreated();
     $file = $order->files()->firstOrFail();
+    test()->postJson('/api/closed-days', ['from' => '2026-03-06', 'to' => '2026-03-06'])->assertCreated();
 
     return strtr($url, [
         '{order}' => $order->id,
@@ -143,5 +150,6 @@ test('"can" tells the browser the truth', function () {
     expect(array_filter($can()))->toBe([]);
 
     $this->actingAs(manager());
-    expect($can()['Drawing'])->toBe(['stepBack']);
+    expect($can()['Drawing'])->toBe(['stepBack', 'correctDates'])
+        ->and($can()['Painting'])->toBe(['hold']);
 });

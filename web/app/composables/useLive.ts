@@ -14,7 +14,9 @@ let retry: ReturnType<typeof setTimeout> | undefined
 
 export function useLive() {
   const state = useState<LiveState>('live-state', () => 'off')
-  const { orders, loadOrder, refreshVisible } = useOrders()
+  /** Grows when the closed days may have changed, for the page that shows them. */
+  const calendarChanges = useState<number>('calendar-changes', () => 0)
+  const { orders, loadOrder, refreshCalendar } = useOrders()
 
   function start(key: string) {
     stop()
@@ -56,11 +58,16 @@ export function useLive() {
     const orderChanged = createRefresher({ heldVersion: id => orders.value[id]?.version, load: loadOrder })
     const board = echo.private('board')
     board.listen('.order.changed', orderChanged)
+    board.listen('.calendar.changed', () => {
+      calendarChanges.value++
+      void refreshCalendar()
+    })
     board.subscribed(() => {
       state.value = 'live'
       wasLive = true
       // Changes made before this moment sent no message to this page, so ask for everything again.
-      void refreshVisible()
+      calendarChanges.value++
+      void refreshCalendar()
     })
     board.error(() => {
       // The library does not try again until the next connection.
@@ -77,7 +84,7 @@ export function useLive() {
     state.value = 'off'
   }
 
-  return { state, start, stop }
+  return { state, calendarChanges, start, stop }
 }
 
 /** Names of other managers who have the plan of this order open right now. */

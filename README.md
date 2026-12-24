@@ -29,11 +29,13 @@ To stop: `docker compose down`. To delete the data too: `docker compose down -v`
 
 ## What it does
 
-- **Dates that calculate themselves.** Stages, dependencies, working days, holidays. A stage that nobody touches moves the forecast every day, so silence does not hide a delay.
+- **Dates that calculate themselves.** Stages, dependencies, working days, closed days. A stage that nobody touches moves the forecast every day, so silence does not hide a delay.
 - **A board** with all orders on one timeline. Works with a mouse, with a keyboard alone, and as a list on a phone.
 - **A phone screen for the shop** with large buttons: Start, Finish, Report a delay.
 - **Three roles**, checked on the server for every action and every live channel.
 - **Files with versions.** Old drawings stay, the newest one is marked.
+- **Corrections.** Somebody forgot to tap "Start"? A manager sets the real day, and the dates move.
+- **A screen for closed days:** holidays, a summer break, stocktaking. All orders move at once.
 - **History** of every change. The database refuses to edit it.
 - **Conflicts instead of lost work** when two people change one order.
 
@@ -60,8 +62,10 @@ This is a prototype.
 
 - **No capacity.** Two orders can plan the same machine for the same day.
 - **Whole working days only**, Monday to Friday. No shifts, no half days, no overlapping stages.
-- **Real dates cannot be corrected.** If somebody forgets to tap "Start", the start date is wrong.
-- Holidays and people are set by configuration and a command, not on a screen.
+- Only a manager corrects real dates. A worker who forgot to tap "Start" has to ask.
+- Closed days are for the whole workshop and are added by hand. There is no list of public holidays.
+- People are added with a command, not on a screen.
+- Tested in Chromium, Firefox and WebKit (the engine of Safari), but not on real phones.
 - Work goes to a team, not to a person.
 - Uploads are not scanned for viruses.
 - One workshop per installation, English only.
@@ -74,12 +78,45 @@ What may come next is in the [roadmap](docs/ROADMAP.md).
 Read [SECURITY.md](SECURITY.md) first.
 
 1. If you tried the demo, run `docker compose down -v`. It deletes the demo data and the old database password.
-2. Copy `.env.example` to `.env`. Set `DEMO_MODE=false`, your own `DB_PASSWORD`, and the name, time zone and holidays of your workshop. The time zone decides when a new day starts.
+2. Copy `.env.example` to `.env`. Set `DEMO_MODE=false`, your own `DB_PASSWORD`, and the name and time zone of your workshop. The time zone decides when a new day starts.
 3. Start it and add the first person. The command asks for a password of at least 10 characters.
 
 ```sh
 docker compose up --build --wait
 docker compose exec app with-secrets.sh php artisan person:add "Your Name" you@example.com manager
+```
+
+4. Sign in and open *Closed days*: add the holidays of this year.
+
+### Update from v0.1
+
+Orders, files and history stay. Make a copy first, outside the project folder: the database, then the uploaded files with the generated secrets.
+
+```sh
+docker compose exec db pg_dump -U workshop -f /tmp/before-update.sql workshop
+docker compose cp db:/tmp/before-update.sql ../before-update.sql
+docker compose cp app:/data ../before-update-data
+```
+
+The last lines of `before-update.sql` must say "PostgreSQL database dump complete". Then take the new version and start it:
+
+```sh
+git fetch --tags && git checkout v0.2.0
+docker compose up --build --wait
+```
+
+Keep `WORKSHOP_HOLIDAYS` in `.env` for this start: its days move to the *Closed days* page. After that the setting does nothing and you can delete it. If it has a wrong day, the start stops and `docker compose logs setup` names it.
+
+To go back, put the old database in place of the new one. **Everything entered since the update is lost**, so check first that `../before-update.sql` is complete. Put `WORKSHOP_HOLIDAYS` back in `.env` if you deleted it.
+
+```sh
+git checkout v0.1.0
+docker compose down
+docker volume rm workshop-flow_db
+docker compose up --wait db
+docker compose cp ../before-update.sql db:/tmp/before-update.sql
+docker compose exec db psql -U workshop -v ON_ERROR_STOP=1 -q -f /tmp/before-update.sql workshop
+docker compose up --build --wait
 ```
 
 ## Development

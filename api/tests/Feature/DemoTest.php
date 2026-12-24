@@ -39,7 +39,8 @@ test('filling twice changes nothing, "fresh" starts again', function () {
     expect(Order::query()->where('title', 'Changed')->exists())->toBeTrue();
 
     $this->artisan('demo:fill --fresh')->assertSuccessful();
-    expect(Order::query()->where('title', 'Changed')->exists())->toBeFalse()->and(Order::query()->count())->toBe(8);
+    expect(Order::query()->where('title', 'Changed')->exists())->toBeFalse()->and(Order::query()->count())->toBe(8)
+        ->and(DB::table('closed_days')->count())->toBe(1);
 });
 
 test('demo data never goes to a real database', function (bool $demoMode, bool $realPerson) {

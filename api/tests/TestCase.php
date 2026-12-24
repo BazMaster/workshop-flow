@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use App\Orders\OrderChanged;
+use App\Workshop\CalendarChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Event;
@@ -22,6 +23,6 @@ abstract class TestCase extends BaseTestCase
         $this->travelTo('2026-03-02 10:00:00');
         Storage::fake();
         // Tests must not call Reverb.
-        Event::fake([OrderChanged::class]);
+        Event::fake([OrderChanged::class, CalendarChanged::class]);
     }
 }

@@ -4,6 +4,8 @@ import type { Role, Session } from '~/types/api'
 /** Who is signed in, and the facts about the workshop: today, holidays, upload limits. */
 export function useSession() {
   const session = useState<Session | null>('session', () => null)
+  /** Grows with every request and every sign-out, so a slow older answer is not used. */
+  const requests = useState<number>('session-requests', () => 0)
   const user = computed(() => session.value?.user ?? null)
 
   /** Takes the session from an answer and passes the answer on, so a screen can show a problem. */
@@ -13,7 +15,9 @@ export function useSession() {
   }
 
   async function loadSession() {
-    return keep(await useApi().get<Session>('/api/session'))
+    const request = ++requests.value
+    const result = await useApi().get<Session>('/api/session')
+    return request === requests.value ? keep(result) : result
   }
 
   async function signIn(email: string, password: string) {
@@ -32,6 +36,7 @@ export function useSession() {
 
   /** Another person may sign in next, so nothing of this one stays in memory. */
   function forgetPerson() {
+    requests.value++
     if (session.value) session.value = { ...session.value, user: null, realtime: null }
     useOrders().forgetOrders()
   }

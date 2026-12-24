@@ -21,7 +21,7 @@ Workshop Flow keeps one chain per order. A late stage moves everything that depe
 | **Baseline** | The forecast saved once, when the stage is added. Later edits and delays never change it, so it shows how far a stage has moved |
 | **Delay** | Extra working days added to a stage in progress, always with a reason |
 | **Hold** | "Cannot start before this date", set for a stage that has not started, always with a reason |
-| **Closed day** | A day when the workshop does not work: Saturday, Sunday, or a holiday from the configuration |
+| **Closed day** | A day when the workshop does not work: Saturday, Sunday, or a day that a manager closed on the "Closed days" page |
 
 ## People
 
@@ -47,11 +47,12 @@ A stage is **to do**, **in progress** or **done**.
 
 - A stage is **ready** when it is to do and all stages it depends on are done. Otherwise it is **waiting**.
 - Only a ready stage can be started, even before its planned date. Only a stage in progress can be finished.
-- The server writes the real start and finish days.
+- The server writes the real start and finish days: the day of the tap.
 - **Late before the start** ("the steel comes on Friday"): the team puts the stage on hold until a date.
 - **Late during the work** ("the blade broke"): the team reports a delay in days. A new report replaces the number: "2 days" corrected to "3 days" means 3, not 5. Zero removes the delay.
 - A manager can also set "not before" in the plan, for example an installation day agreed with the customer. The later of "not before" and the hold is used.
 - **Wrong tap:** a manager moves the stage one step back. This is refused if a dependent stage has started. Back to "to do" clears the real start and the delay; back to "in progress" clears the real finish.
+- **Forgotten or late tap:** a manager corrects the real days, always with a reason. A forgotten "Start" is tapped first and corrected then: a correction changes when the work happened, not whether it happened. The days cannot be in the future, the finish cannot be before the start, and the stage cannot start before the stages it depends on were finished or finish after the next one started. The same day is fine. A reported delay stays as it is.
 - **Rework:** if the customer rejects a drawing or a painted panel is damaged, the manager adds a new stage ("Redraw") and links it. The finished stage stays finished, because it did happen.
 
 ## Changing the plan of a running order
@@ -73,6 +74,7 @@ A stage takes whole working days. A one-day stage starts and finishes on the sam
 
 - A calculated day never lands on a closed day: it moves to the next working day.
 - A real day may be a closed day. Work started on Saturday counts its duration from Monday. If it is finished on Saturday, that date stands and the next stage starts on Monday.
+- Closing or opening a day moves the forecasts of all orders at once, also of completed ones: their lateness is counted in working days. Orders do not get a new version for it, so an open form does not get a conflict. Who closed or opened which day is recorded on the "Closed days" page.
 - "Today" is the date in the workshop's time zone.
 - "Today" matters: if nobody touches a stage, its forecast moves every day. Silence does not hide a delay.
 - If a stage finishes early, the later ones move earlier.
@@ -112,7 +114,6 @@ Each order has a version number that grows with every change. A change must name
 - **Parts of a day**, overtime and shifts.
 - **Overlapping stages**, for example painting the first half while the second half is being cut. Split the stage in two instead.
 - **Drying longer than a night or a weekend.** Shorter drying is already covered, because the next stage starts on the next working day. For longer drying add a stage.
-- **Corrected real dates.** A forgotten "Start" tap gives a late start date.
 - **Fixed appointments.** "Not before" does not reserve a day: a late stage can still push an installation past it.
 - **People.** Work goes to a team, not to a named person.
 - Stock, prices and invoices.

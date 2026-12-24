@@ -30,7 +30,8 @@ PHP and Composer run in Docker, not on the host. Keep this table correct. `dev` 
 | API static analysis | `dev api composer analyse` |
 | API code style: check, fix | `dev api composer style`, `dev api composer style:fix` |
 | Web tests, types, code style | `dev web npm test`, `dev web npm run typecheck`, `dev web npm run lint` |
-| End-to-end tests (the project must run) | `cd e2e && npm ci && npx playwright install chromium && npm test` |
+| End-to-end tests in three browsers (the project must run) | `cd e2e && npm ci && npx playwright install && npm test` |
+| End-to-end tests in one browser | `cd e2e && npm test -- --project=firefox` (or `chromium`, `webkit`) |
 
 Host ports: use only 8150-8159.
 

@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Date;
  */
 final readonly class Workshop
 {
+    public function __construct(private ClosedDays $closedDays) {}
+
     public function name(): string
     {
         return config()->string('workshop.name');
@@ -26,15 +28,6 @@ final readonly class Workshop
     public function today(): Day
     {
         return Day::of(Date::now(config()->string('workshop.timezone'))->format('Y-m-d'));
-    }
-
-    /** @return list<Day> */
-    public function holidays(): array
-    {
-        /** @var list<string> $holidays */
-        $holidays = config()->array('workshop.holidays');
-
-        return array_map(Day::of(...), $holidays);
     }
 
     /**
@@ -58,6 +51,6 @@ final readonly class Workshop
 
     public function calendar(): WorkCalendar
     {
-        return new WorkCalendar($this->holidays());
+        return new WorkCalendar($this->closedDays->all());
     }
 }
