@@ -20,10 +20,10 @@ Open <http://localhost:8150> and enter as a manager, a designer or a worker. The
 
 **What to try**
 
-1. Enter as manager. On the board, drag the right edge of *Cutting* in *Oak shop counter* two days further and give a reason. Painting, Assembly and Delivery move, and the order becomes late. *Sign lettering* stays: it does not depend on Cutting.
+1. Enter as manager. On the board, drag the right edge of *Cutting* in *Oak shop counter* to the right until the label says "2 days of delay", and give a reason. Weekends do not count, so it may take more than two columns. Painting, Assembly and Delivery move, and the order becomes late. *Sign lettering* stays: it does not depend on Cutting.
 2. Open a private window next to it and enter as worker. Report a delay there and watch the first window.
 3. Open the order and read its history: who, when, why, and how the forecast changed.
-4. Open *Change the plan* in two windows and save both. The second one sees what the first one changed, and loses nothing.
+4. Open *Change the plan* of one order in two windows, change something different in each, and save both. The second one is stopped, sees what the first one changed, and decides which value to keep. Nothing is overwritten silently.
 
 To stop: `docker compose down`. To delete the data too: `docker compose down -v`.
 
@@ -71,9 +71,14 @@ What may come next is in the [roadmap](docs/ROADMAP.md).
 
 ## Real use
 
-Read [SECURITY.md](SECURITY.md) first. In short: copy `.env.example` to `.env`, set `DEMO_MODE=false` and your own `DB_PASSWORD` **before the first start**, and add the first person. If you tried the demo, run `docker compose down -v` before that: it deletes the demo data and the old database password.
+Read [SECURITY.md](SECURITY.md) first.
+
+1. If you tried the demo, run `docker compose down -v`. It deletes the demo data and the old database password.
+2. Copy `.env.example` to `.env`. Set `DEMO_MODE=false`, your own `DB_PASSWORD`, and the name, time zone and holidays of your workshop. The time zone decides when a new day starts.
+3. Start it and add the first person. The command asks for a password of at least 10 characters.
 
 ```sh
+docker compose up --build --wait
 docker compose exec app with-secrets.sh php artisan person:add "Your Name" you@example.com manager
 ```
 
