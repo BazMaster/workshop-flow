@@ -24,7 +24,7 @@ export interface Session {
     /** Every day and time on the screen is in this zone, as "today" is. */
     timeZone: string
     today: Day
-    /** Holidays from the configuration. Saturday and Sunday are always closed. */
+    /** Closed days from the "Closed days" page. Saturday and Sunday are always closed. */
     holidays: Day[]
   }
   /** Null when nobody is signed in. */
@@ -151,6 +151,30 @@ export interface HistoryEntry {
   forecastAfter: Day | null
   orderVersion: number
   createdAt: Moment
+}
+
+export interface ClosedDay {
+  day: Day
+  name: string | null
+}
+
+export interface ClosedDayChange {
+  id: number
+  action: 'closed' | 'opened'
+  /** Null for days that came from the settings file of v0.1. */
+  actor: string | null
+  /** Working days, the earliest first. */
+  days: Day[]
+  name: string | null
+  createdAt: Moment
+}
+
+export interface ClosedDays {
+  /** The earliest first. */
+  days: ClosedDay[]
+  /** Newest first. */
+  changes: ClosedDayChange[]
+  can: { edit: boolean }
 }
 
 /** Body of a 409 answer. */

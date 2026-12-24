@@ -15,7 +15,7 @@ final class FillDemo extends Command
 
     protected $description = 'Fill an empty database with invented people and orders. Works only in demo mode.';
 
-    public function handle(Workshop $workshop, DemoOrders $orders): int
+    public function handle(Workshop $workshop, ClosedDays $closedDays, DemoOrders $orders): int
     {
         if (! $workshop->isDemo()) {
             $this->error('DEMO_MODE is off. Nothing was changed.');
@@ -31,8 +31,9 @@ final class FillDemo extends Command
         }
 
         if ($this->option('fresh')) {
-            DB::statement('TRUNCATE people, orders, stages, stage_dependencies, files, file_versions, history, sessions RESTART IDENTITY');
+            DB::statement('TRUNCATE people, orders, stages, stage_dependencies, files, file_versions, history, closed_days, closed_day_changes, sessions RESTART IDENTITY');
             Storage::deleteDirectory('files');
+            $closedDays->forget();
         } elseif (Person::query()->exists()) {
             $this->info('The demo is already filled.');
 

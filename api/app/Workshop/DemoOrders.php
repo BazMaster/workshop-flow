@@ -44,6 +44,7 @@ final class DemoOrders
         private readonly StageWork $work,
         private readonly FileUploads $uploads,
         private readonly ChangeOrder $changeOrder,
+        private readonly ClosedDays $closedDays,
     ) {}
 
     public function fill(): void
@@ -53,6 +54,7 @@ final class DemoOrders
         $this->worker = DemoPeople::create(Role::Worker);
 
         try {
+            $this->stocktaking();
             $this->shopCounter();
             $this->facadeSign();
             $this->displayStands();
@@ -64,6 +66,14 @@ final class DemoOrders
         } finally {
             Date::setTestNow();
         }
+    }
+
+    /** A closed day after most of the orders, so that it is on the board but does not disturb the main scenario. */
+    private function stocktaking(): void
+    {
+        $day = $this->day(12);
+        $this->at(-15);
+        $this->closedDays->add($this->manager, $day, $day, 'Stocktaking');
     }
 
     /** On time, two stages in progress. A delay of "Cutting" makes it late: the main demo scenario. */

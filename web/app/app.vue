@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { session, user, loadSession } = useSession()
-const { refreshVisible } = useOrders()
+const { refreshVisible, refreshCalendar } = useOrders()
 const live = useLive()
 
 const CHECK_DAY_MS = 5 * 60 * 1000
@@ -19,9 +19,7 @@ async function checkDay() {
 }
 
 async function onVisible() {
-  if (document.visibilityState !== 'visible' || !user.value) return
-  await loadSession()
-  if (user.value) await refreshVisible()
+  if (document.visibilityState === 'visible' && user.value) await refreshCalendar()
 }
 
 let timer: ReturnType<typeof setInterval> | undefined

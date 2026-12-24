@@ -22,6 +22,9 @@ Sign-in uses a session cookie. Requests that change something also send the `X-X
 | `PUT /api/stages/{id}/delay` | `version`, `days` 0-60, `reason` (needed unless 0) | `{ data: Order }` |
 | `PUT /api/stages/{id}/hold` | `version`, `until` (date or null), `reason` (needed with a date) | `{ data: Order }` |
 | `PUT /api/stages/{id}/dates` | `version`, `startedOn`, `finishedOn` (null for a stage in progress), `reason` | `{ data: Order }` |
+| `GET /api/closed-days` | | `{ data: ClosedDays }` |
+| `POST /api/closed-days` | `from`, `to` (at most 62 days), `name?` | 201, `{ data: ClosedDays }` |
+| `DELETE /api/closed-days/{day}` | | `{ data: ClosedDays }`; 404 if the day is not in the list |
 | `GET /api/orders/{id}/history` | | `{ data: HistoryEntry[] }`, newest first |
 | `POST /api/orders/{id}/files` | form: `version`, `file`, `name?` | 201, `{ data: Order }` |
 | `POST /api/files/{id}/versions` | form: `version`, `file` | 201, `{ data: Order }` |
@@ -50,4 +53,4 @@ Checks run in this order: signed in, role, input, version, rules.
 
 ## Live updates
 
-Connect with the Pusher protocol to `/app/{key}` on the same address; the key comes from `GET /api/session`. The channel `private-board` sends `order.changed` with `{ id, version }`. Ask the API for the order after that.
+Connect with the Pusher protocol to `/app/{key}` on the same address; the key comes from `GET /api/session`. The channel `private-board` sends `order.changed` with `{ id, version }`. Ask the API for the order after that. The same channel sends `calendar.changed` without data when a day was closed or opened: ask for the session and for the orders on the screen again.

@@ -21,7 +21,7 @@ Workshop Flow keeps one chain per order. A late stage moves everything that depe
 | **Baseline** | The forecast saved once, when the stage is added. Later edits and delays never change it, so it shows how far a stage has moved |
 | **Delay** | Extra working days added to a stage in progress, always with a reason |
 | **Hold** | "Cannot start before this date", set for a stage that has not started, always with a reason |
-| **Closed day** | A day when the workshop does not work: Saturday, Sunday, or a holiday from the configuration |
+| **Closed day** | A day when the workshop does not work: Saturday, Sunday, or a day that a manager closed on the "Closed days" page |
 
 ## People
 
@@ -74,6 +74,7 @@ A stage takes whole working days. A one-day stage starts and finishes on the sam
 
 - A calculated day never lands on a closed day: it moves to the next working day.
 - A real day may be a closed day. Work started on Saturday counts its duration from Monday. If it is finished on Saturday, that date stands and the next stage starts on Monday.
+- Closing or opening a day moves the forecasts of all orders at once, also of completed ones: their lateness is counted in working days. Orders do not get a new version for it, so an open form does not get a conflict. Who closed or opened which day is recorded on the "Closed days" page.
 - "Today" is the date in the workshop's time zone.
 - "Today" matters: if nobody touches a stage, its forecast moves every day. Silence does not hide a delay.
 - If a stage finishes early, the later ones move earlier.

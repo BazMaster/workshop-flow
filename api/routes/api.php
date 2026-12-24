@@ -7,6 +7,7 @@ use App\Audit\HistoryController;
 use App\Files\FileController;
 use App\Orders\OrderController;
 use App\Orders\StageController;
+use App\Workshop\ClosedDayController;
 use Illuminate\Support\Facades\Route;
 
 // Longer numbers do not fit into the database. They are "not found", not an error.
@@ -35,6 +36,10 @@ Route::middleware('auth')->group(function (): void {
     Route::put('stages/{stage}/delay', [StageController::class, 'delay']);
     Route::put('stages/{stage}/hold', [StageController::class, 'hold']);
     Route::put('stages/{stage}/dates', [StageController::class, 'correctDates']);
+
+    Route::get('closed-days', [ClosedDayController::class, 'index']);
+    Route::post('closed-days', [ClosedDayController::class, 'store']);
+    Route::delete('closed-days/{day}', [ClosedDayController::class, 'destroy'])->where('day', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
 
     Route::post('orders/{order}/files', [FileController::class, 'store']);
     Route::post('files/{file}/versions', [FileController::class, 'storeVersion']);

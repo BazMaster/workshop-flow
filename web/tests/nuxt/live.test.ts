@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { exampleOrder, lateOrder } from '../fixtures'
+import { exampleOrder, lateOrder, session } from '../fixtures'
 import { fakeApi, givenState } from './fakeApi'
 
 /** Stands in for the WebSocket library: the test decides when the server answers. */
@@ -8,6 +8,7 @@ const server = vi.hoisted(() => ({
   confirmed: () => {},
   refused: () => {},
   message: (_data: { id: number, version: number }) => {},
+  calendarChanged: () => {},
   subscribe: () => {},
 }))
 
@@ -21,8 +22,9 @@ vi.mock('laravel-echo', () => ({
 
     private() {
       return {
-        listen: (_event: string, callback: typeof server.message) => {
-          server.message = callback
+        listen: (event: string, callback: () => void) => {
+          if (event === '.calendar.changed') server.calendarChanged = callback
+          else server.message = callback
         },
         subscribed: (callback: () => void) => {
           server.confirmed = callback
@@ -67,15 +69,26 @@ it('is live only after the channel is confirmed, and then asks for the data agai
   await vi.waitFor(() => expect(useOrders().orders.value[1]?.version).toBe(5))
 })
 
-it('asks again for a list that was still loading', () => {
+it('asks again for a list that was still loading', async () => {
   const api = fakeApi()
   useOrders().lists.value = { active: { loading: true, loaded: false, error: null } }
   useLive().start('key')
   server.confirmed()
-  expect(listRequests(api)).toBe(1)
+  await vi.waitFor(() => expect(listRequests(api)).toBe(1))
 })
 
-it('says that data may be old until the channel is confirmed after a lost connection', () => {
+it('takes the new closed days and the new dates when somebody closes a day', async () => {
+  const closed = session()
+  closed.workshop.holidays = ['2026-03-09']
+  fakeApi({ reads: { '/api/session': closed, '/api/orders?state=active': { data: [{ ...exampleOrder(), forecast: { finish: '2026-03-11', lateDays: 0 } }] } } })
+  useLive().start('key')
+  server.calendarChanged()
+  // The version of the order is the same: only the calendar changed.
+  await vi.waitFor(() => expect(useOrders().orders.value[1]?.forecast?.finish).toBe('2026-03-11'))
+  expect(useWorkshop().holidays.value).toEqual(['2026-03-09'])
+})
+
+it('says that data may be old until the channel is confirmed after a lost connection', async () => {
   const api = fakeApi()
   const { start, state } = useLive()
   start('key')
@@ -84,11 +97,11 @@ it('says that data may be old until the channel is confirmed after a lost connec
   server.connection('reconnecting')
   server.connection('connected')
   expect(state.value).toBe('reconnecting')
-  expect(listRequests(api)).toBe(1)
+  await vi.waitFor(() => expect(listRequests(api)).toBe(1))
 
   server.confirmed()
   expect(state.value).toBe('live')
-  expect(listRequests(api)).toBe(2)
+  await vi.waitFor(() => expect(listRequests(api)).toBe(2))
 })
 
 it('is not live when the channel is refused, and tries again', () => {

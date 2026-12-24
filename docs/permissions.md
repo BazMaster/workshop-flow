@@ -12,6 +12,8 @@ The server checks every rule. The interface hides what a person cannot do, but t
 | Start or finish a stage, report a delay, put on hold | any stage | `design` stages | `shop` stages |
 | Move a stage one step back | yes | no | no |
 | Correct the real start and finish of a stage | yes | no | no |
+| See the closed days and who changed them | yes | yes | yes |
+| Close or open a day | yes | no | no |
 | Download files | yes | yes | yes |
 | Upload a file or a new version | yes | yes | no |
 
@@ -21,7 +23,7 @@ Hidden fields are also hidden in the history: a worker sees that the internal no
 
 | Channel | Who | Carries |
 |---|---|---|
-| `private-board` | Every signed-in person | Order id and version, no order data |
+| `private-board` | Every signed-in person | Order id and version, or "the calendar changed". No order data |
 | `presence-orders.{id}.plan` | Managers | Who has the plan open for editing |
 
 A browser that gets a message asks the API for the order, so hidden fields never travel through a channel. Browsers cannot send their own messages to a channel.

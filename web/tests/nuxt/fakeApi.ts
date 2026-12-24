@@ -21,7 +21,7 @@ export function fakeApi(options: { writes?: Answer[], reads?: Record<string, unk
   vi.stubGlobal('fetch', async (path: string, request: { method: string, body?: string }) => {
     calls.push({ method: request.method, path, body: request.body ? JSON.parse(request.body) : undefined })
     const answer: Answer = request.method === 'GET'
-      ? { data: options.reads?.[path] ?? { data: [] } }
+      ? { data: options.reads?.[path] ?? (path === '/api/session' ? useSession().session.value : { data: [] }) }
       : writes.shift() ?? { status: 500, data: {} }
     if (answer === 'offline') throw new TypeError('fetch failed')
     return Response.json(answer.data, { status: answer.status ?? 200 })

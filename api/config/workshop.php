@@ -8,7 +8,7 @@ return [
     // Decides which day is "today".
     'timezone' => env('WORKSHOP_TIMEZONE', 'UTC'),
 
-    // Days when the workshop is closed besides weekends: "2026-12-25,2027-01-01".
+    // Only for the update from v0.1: the migration moves these days into the database once. Now they are set on a screen.
     'holidays' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('WORKSHOP_HOLIDAYS', ''))))),
 
     // Addresses of HTTPS proxies whose X-Forwarded-For is believed, separated by commas, or "*".

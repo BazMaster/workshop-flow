@@ -72,6 +72,12 @@ export function useOrders() {
     await Promise.all([...states.map(loadList), ...(open === null ? [] : [loadOrder(open)])])
   }
 
+  /** After a new day or another closed day: holidays are in the session, and the dates of all orders may be new. */
+  async function refreshCalendar() {
+    await useSession().loadSession()
+    if (useSession().user.value) await refreshVisible()
+  }
+
   function forgetOrders() {
     orders.value = {}
     lists.value = {}
@@ -80,5 +86,5 @@ export function useOrders() {
     for (const state of Object.keys(requests.value)) requests.value[state] = (requests.value[state] ?? 0) + 1
   }
 
-  return { orders, lists, openOrderId, movedStages, accept, loadList, loadOrder, refreshVisible, forgetOrders }
+  return { orders, lists, openOrderId, movedStages, accept, loadList, loadOrder, refreshVisible, refreshCalendar, forgetOrders }
 }

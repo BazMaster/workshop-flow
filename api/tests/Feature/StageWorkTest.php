@@ -109,9 +109,3 @@ test('a wrong tap is undone one step at a time', function () {
         ->assertJsonPath('data.stages.0.status', 'todo')
         ->assertJsonPath('data.stages.0.delayDays', 0);
 });
-
-test('holidays from the configuration are skipped', function () {
-    config(['workshop.holidays' => ['2026-03-03']]);
-
-    expect(createOrder()->stages()->firstOrFail()->baseline_finish->toString())->toBe('2026-03-04');
-});

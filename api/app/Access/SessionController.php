@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Scheduling\Day;
+use App\Workshop\ClosedDays;
 use App\Workshop\DemoPeople;
 use App\Workshop\Workshop;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 final class SessionController
 {
-    public function __construct(private readonly Workshop $workshop) {}
+    public function __construct(private readonly Workshop $workshop, private readonly ClosedDays $closedDays) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -33,7 +34,7 @@ final class SessionController
                 'name' => $this->workshop->name(),
                 'timeZone' => config('workshop.timezone'),
                 'today' => $this->workshop->today()->toString(),
-                'holidays' => array_map(fn (Day $day) => $day->toString(), $this->workshop->holidays()),
+                'holidays' => array_map(fn (Day $day) => $day->toString(), $this->closedDays->all()),
             ],
             'realtime' => $person === null ? null : ['key' => config('broadcasting.connections.reverb.key')],
             'upload' => [
