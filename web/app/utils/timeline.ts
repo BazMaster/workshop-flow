@@ -8,7 +8,7 @@ export const LANE_HEIGHT = 30
 export const MAX_DELAY_DAYS = 60
 
 /** One far date must not make a board of thousands of days. */
-const DRAWN_DAYS_BACK = 365
+const DRAWN_DAYS_BACK = 3 * 365
 const DRAWN_DAYS_AHEAD = 3 * 365
 
 export interface AxisDay {
@@ -75,8 +75,8 @@ export function boardAxis(orders: Order[], today: Day, holidays: Day[]): Axis {
 }
 
 /**
- * The part of a bar that is on the axis. A bar completely outside becomes one day at the edge, so
- * it can still be opened. Its label and the dialog always tell the real dates.
+ * The part of a bar that is on the axis. A bar completely outside becomes one day at the edge.
+ * Its label and the dialog always tell the real dates.
  */
 export function drawnBox(start: Day, finish: Day, axis: Axis): { x: number, width: number } {
   const inside = (day: Day) => day < axis.first ? axis.first : day > axis.last ? axis.last : day

@@ -71,7 +71,7 @@ What may come next is in the [roadmap](docs/ROADMAP.md).
 
 ## Real use
 
-Read [SECURITY.md](SECURITY.md) first. In short: copy `.env.example` to `.env`, set `DEMO_MODE=false` and your own `DB_PASSWORD` **before the first start**, and add the first person:
+Read [SECURITY.md](SECURITY.md) first. In short: copy `.env.example` to `.env`, set `DEMO_MODE=false` and your own `DB_PASSWORD` **before the first start**, and add the first person. If you tried the demo, run `docker compose down -v` before that: it deletes the demo data and the old database password.
 
 ```sh
 docker compose exec app with-secrets.sh php artisan person:add "Your Name" you@example.com manager
