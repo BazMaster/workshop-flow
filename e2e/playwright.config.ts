@@ -11,7 +11,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: process.env.WORKSHOP_URL ?? 'http://localhost:8150',
-    trace: 'retain-on-failure',
+    // Recording makes WebKit on Windows so slow that scenarios time out. Add --trace=on to get one locally.
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
     screenshot: 'only-on-failure',
   },
   projects: [
