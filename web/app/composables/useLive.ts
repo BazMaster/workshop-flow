@@ -32,6 +32,9 @@ export function useLive() {
       wssPort: port,
       forceTLS: secure,
       enabledTransports: ['ws', 'wss'],
+      // Notice a lost network in seconds. The defaults say "Live" for half a minute longer.
+      activityTimeout: 15_000,
+      pongTimeout: 5_000,
       // Our own API client signs the channels, so an expired token is refreshed here too.
       channelAuthorization: {
         customHandler: async ({ socketId, channelName }, callback) => {

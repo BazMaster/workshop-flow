@@ -77,7 +77,7 @@ final class StageController
 
     private function version(Request $request): int
     {
-        $request->validate(['version' => ['required', 'integer']]);
+        $request->validate(['version' => ['required', 'integer', 'between:1,2147483647']]);
 
         return $request->integer('version');
     }

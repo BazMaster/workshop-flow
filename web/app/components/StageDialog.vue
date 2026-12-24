@@ -44,6 +44,12 @@ const nothingAllowed = computed(() => !!stage.value && !Object.values(stage.valu
 
 onMounted(() => dialog.value?.showModal())
 
+/** The pressed button disappears, so the focus moves to what replaced it. The next Tab reaches its first field. */
+watch(form, async () => {
+  await nextTick()
+  dialog.value?.querySelector<HTMLElement>('.form, .buttons')?.focus()
+})
+
 function openForm(name: FormName) {
   form.value = name
   reason.value = (name === 'hold' ? stage.value?.holdReason : name === 'delay' ? stage.value?.delayReason : null) ?? ''
@@ -184,6 +190,7 @@ function stepBack(why: string) {
       <form
         v-if="form === 'delay' && stage.can.delay"
         class="form"
+        tabindex="-1"
         @submit.prevent="saveDelay"
       >
         <h3>Report a delay</h3>
@@ -275,6 +282,7 @@ function stepBack(why: string) {
       <form
         v-else-if="form === 'hold' && stage.can.hold"
         class="form"
+        tabindex="-1"
         @submit.prevent="saveHold"
       >
         <h3>Cannot start yet</h3>
@@ -332,6 +340,7 @@ function stepBack(why: string) {
       <ReasonForm
         v-else-if="form === 'step_back' && stage.can.stepBack"
         class="form"
+        tabindex="-1"
         :explanation="stage.status === 'done'
           ? 'The stage goes back to “in progress” and its finish date is cleared.'
           : 'The stage goes back to “to do”. Its start date and its delay are cleared.'"
@@ -344,6 +353,7 @@ function stepBack(why: string) {
       <div
         v-else
         class="actions buttons"
+        tabindex="-1"
       >
         <button
           v-if="stage.can.start"
@@ -479,6 +489,11 @@ dt {
 .buttons {
   padding-top: 16px;
   border-top: 1px solid var(--line);
+}
+
+.form:focus,
+.buttons:focus {
+  outline: none;
 }
 
 .stepper {

@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel('board', fn (Person $person): bool => true);
 
 // Who has the plan open. Only people who may change plans can join.
-Broadcast::channel('orders.{order}.plan', fn (Person $person, Order $order): array|false => $person->can('update', $order)
-    ? ['id' => $person->id, 'name' => $person->name]
-    : false);
+Broadcast::channel('orders.{order}.plan', function (Person $person, string $order): array|false {
+    $found = preg_match('/\A\d{1,18}\z/', $order) === 1 ? Order::query()->find((int) $order) : null;
+
+    return $found !== null && $person->can('update', $found) ? ['id' => $person->id, 'name' => $person->name] : false;
+});

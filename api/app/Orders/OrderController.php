@@ -52,15 +52,15 @@ final class OrderController
     public function update(Request $request, Order $order, PlanWriter $plans, #[CurrentUser] Person $person): JsonResponse
     {
         Gate::authorize('update', $order);
-        $request->validate(['version' => ['required', 'integer']]);
+        $request->validate(['version' => ['required', 'integer', 'between:1,2147483647']]);
 
-        return $this->answer($plans->update($order->id, $request->integer('version'), Plan::from($request, $this->workshop), $person), $person);
+        return $this->answer($plans->update($order->id, $request->integer('version'), Plan::from($request, $this->workshop, $order), $person), $person);
     }
 
     public function cancel(Request $request, Order $order, ChangeOrder $change, #[CurrentUser] Person $person): JsonResponse
     {
         Gate::authorize('cancel', $order);
-        $request->validate(['version' => ['required', 'integer'], 'reason' => ['required', 'string', 'max:500']]);
+        $request->validate(['version' => ['required', 'integer', 'between:1,2147483647'], 'reason' => ['required', 'string', 'max:500']]);
         $reason = $request->string('reason')->toString();
 
         return $this->answer($change->run($order->id, $person, $request->integer('version'), function (Order $order) use ($reason): Entry {
@@ -78,7 +78,7 @@ final class OrderController
     public function restore(Request $request, Order $order, ChangeOrder $change, #[CurrentUser] Person $person): JsonResponse
     {
         Gate::authorize('cancel', $order);
-        $request->validate(['version' => ['required', 'integer']]);
+        $request->validate(['version' => ['required', 'integer', 'between:1,2147483647']]);
 
         return $this->answer($change->run($order->id, $person, $request->integer('version'), function (Order $order): Entry {
             if ($order->state() !== OrderState::Cancelled) {

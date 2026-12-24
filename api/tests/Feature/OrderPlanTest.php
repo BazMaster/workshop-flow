@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Orders\Order;
+use App\Scheduling\Day;
 
 test('a new order gets calculated dates and a baseline', function () {
     $data = $this->actingAs(manager())->postJson('/api/orders', planInput())->assertCreated()->json('data');
@@ -193,4 +194,47 @@ test('renaming or moving a stage says nothing false about the stages after it', 
 
 test('an id that does not fit into the database is just not found', function () {
     $this->actingAs(manager())->getJson('/api/orders/99999999999999999999')->assertNotFound();
+});
+
+test('stages with the same name keep their labels when they change places', function () {
+    $panel = fn (string $key) => ['key' => $key, 'name' => 'Panel', 'team' => 'shop', 'durationDays' => 1, 'notBefore' => null, 'dependsOn' => []];
+    $order = createOrder(['stages' => [$panel('a'), $panel('b')]]);
+    $plan = planOf($order);
+    $plan['stages'] = array_reverse($plan['stages']);
+
+    $this->putJson("/api/orders/{$order->id}", $plan)->assertOk();
+
+    expect($this->getJson("/api/orders/{$order->id}/history")->json('data.0.changes.0'))->toMatchArray([
+        'field' => 'stageOrder', 'from' => 'Panel (stage 1), Panel (stage 2)', 'to' => 'Panel (stage 2), Panel (stage 1)',
+    ]);
+});
+
+test('an order that started long ago can still be changed', function () {
+    $order = createOrder();
+    $order->forceFill(['start_date' => Day::of('2020-01-06')])->save();
+    $plan = ['title' => 'New title'] + planOf($order->refresh());
+
+    $this->putJson("/api/orders/{$order->id}", $plan)->assertOk()->assertJsonPath('data.title', 'New title');
+});
+
+test('strange input is refused and is never an error of the server', function (string $field, mixed $value) {
+    $input = planInput();
+    data_set($input, $field, $value);
+
+    $this->actingAs(manager())->postJson('/api/orders', $input)->assertUnprocessable();
+})->with(['startDate', 'dueDate', 'stages.0.notBefore', 'title', 'customerContact'])->with([[1e30], ["a\0b"], [[['x']]]]);
+
+test('a huge plan is refused before it is checked in detail', function () {
+    $stages = array_fill(0, 5000, planInput()['stages'][0]);
+    $this->actingAs(manager())->postJson('/api/orders', planInput(['stages' => $stages]))->assertJsonValidationErrors('stages');
+
+    $input = planInput();
+    $input['stages'][0]['dependsOn'] = array_fill(0, 100_000, 'x');
+    $this->postJson('/api/orders', $input)->assertJsonValidationErrors('stages');
+});
+
+test('a version that does not fit into the database is refused', function () {
+    $order = createOrder();
+
+    $this->putJson("/api/orders/{$order->id}", ['version' => 99999999999] + planOf($order))->assertJsonValidationErrors('version');
 });

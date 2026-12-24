@@ -30,6 +30,12 @@ function toggle(key: string, on: boolean) {
 }
 
 const textOf = (event: Event) => (event.target as HTMLInputElement).value
+/** Escape closes the list, as people expect from a list that opens over the form. */
+function closeList(event: KeyboardEvent) {
+  const list = event.currentTarget as HTMLDetailsElement
+  list.open = false
+  list.querySelector('summary')?.focus()
+}
 </script>
 
 <template>
@@ -112,6 +118,7 @@ const textOf = (event: Event) => (event.target as HTMLInputElement).value
       <details
         v-else
         class="depends"
+        @keydown.esc="closeList"
       >
         <summary
           class="input"

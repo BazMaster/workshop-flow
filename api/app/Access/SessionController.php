@@ -31,6 +31,7 @@ final class SessionController
             'demoMode' => $this->workshop->isDemo(),
             'workshop' => [
                 'name' => $this->workshop->name(),
+                'timeZone' => config('workshop.timezone'),
                 'today' => $this->workshop->today()->toString(),
                 'holidays' => array_map(fn (Day $day) => $day->toString(), $this->workshop->holidays()),
             ],
