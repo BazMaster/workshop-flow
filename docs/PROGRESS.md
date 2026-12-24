@@ -10,6 +10,7 @@ State on 2026-12-24.
 - End to end: 11 scenarios in Chromium, Firefox and WebKit against the project started with Docker.
 - **Update from v0.1.0** with the demo data and two holidays in `.env`: orders, forecasts, history and holidays are identical before and after. A wrong day stops the update with a message and changes nothing. A later start without the setting keeps the days. The backup and the way back from the README were tried too.
 - Independent code review in three rounds. The first found nothing serious; the second found one serious mistake in the fixes (an order page could stay empty after a slow answer). All findings are fixed.
+- **Release v0.2.0**: installed from its archive on empty volumes, and the scenarios pass against it in Chromium and Firefox.
 - v0.1.0: use without demo mode, a walk by a new user, exploratory testing.
 
 ## Not verified
@@ -21,4 +22,4 @@ State on 2026-12-24.
 
 ## Next
 
-Release v0.2.0. Then the open issues and [ROADMAP.md](ROADMAP.md).
+v0.2.0 is released. Next: the open issues and [ROADMAP.md](ROADMAP.md).
