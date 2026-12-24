@@ -78,7 +78,7 @@ A stage takes whole working days. A one-day stage starts and finishes on the sam
 - If a stage finishes early, the later ones move earlier.
 - An order is **late** when the forecast is after the due date. Lateness is counted in working days.
 - Dependencies must not form a circle. The error names the stages in the circle.
-- A typed date must be within three years of today. A wrong year would stretch the board for everybody.
+- A typed date must be within three years of today. A wrong year would stretch the board for everybody. An older order can still be edited.
 
 ### Example
 
