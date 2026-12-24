@@ -1,0 +1,45 @@
+# Tools for developers: tests, static analysis, code style. It does not run the project.
+name: workshop-flow-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: workshop
+      POSTGRES_DB: workshop_test
+      POSTGRES_PASSWORD: workshop
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workshop -h 127.0.0.1"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      target: dev
+    volumes:
+      - ./api:/app
+      - api-vendor:/app/vendor
+      - composer-cache:/composer-cache
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: node:24-bookworm-slim
+    working_dir: /web
+    volumes:
+      - ./web:/web
+      - web-modules:/web/node_modules
+      - web-nuxt:/web/.nuxt
+      - npm-cache:/root/.npm
+
+volumes:
+  api-vendor:
+  composer-cache:
+  web-modules:
+  web-nuxt:
+  npm-cache:

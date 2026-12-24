@@ -1,0 +1,10 @@
+.git
+.local
+**/node_modules
+**/vendor
+**/.nuxt
+**/.output
+**/.env
+api/storage/logs/*
+docs
+e2e

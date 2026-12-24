@@ -1,0 +1,85 @@
+# Runs Workshop Flow with demo data on http://localhost:8150
+name: workshop-flow
+
+# One image for three services. It is built once, by "app".
+x-app: &app
+  image: workshop-flow:local
+  environment: &env
+    DEMO_MODE: ${DEMO_MODE:-true}
+    WORKSHOP_NAME: ${WORKSHOP_NAME:-Alder & Finch Workshop}
+    WORKSHOP_TIMEZONE: ${WORKSHOP_TIMEZONE:-UTC}
+    WORKSHOP_HOLIDAYS: ${WORKSHOP_HOLIDAYS:-}
+    # Set to true when the site is served over HTTPS.
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+    # Host names that may open a WebSocket, separated by commas.
+    REVERB_ALLOWED_ORIGINS: ${REVERB_ALLOWED_ORIGINS:-localhost,127.0.0.1}
+    # Minutes without a request until the sign-in ends: one long working day.
+    SESSION_LIFETIME: "720"
+    # Uploaded files live on the "data" volume, so they survive an update.
+    FILES_PATH: /data/uploads
+    # Set when an HTTPS proxy stands in front. See SECURITY.md.
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    DB_HOST: db
+    # The database has no port on the host. Change the password before real use.
+    DB_PASSWORD: ${DB_PASSWORD:-workshop}
+  volumes:
+    - data:/data
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: workshop
+      POSTGRES_DB: workshop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-workshop}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workshop -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  setup:
+    <<: *app
+    command: ["setup.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  reverb:
+    <<: *app
+    command: ["php", "artisan", "reverb:start"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/up"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    build:
+      context: .
+      target: app
+    ports:
+      - "${WORKSHOP_BIND:-127.0.0.1}:${WORKSHOP_PORT:-8150}:8080"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      reverb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/up"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  db:
+  data:

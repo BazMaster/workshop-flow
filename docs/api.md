@@ -1,6 +1,6 @@
 # API
 
-The contract between `api/` and `web/`. Everything is on one address, JSON, `camelCase`. Dates are `YYYY-MM-DD` in the workshop's time zone; moments are ISO 8601 in UTC.
+The contract between `api/` and `web/`. Everything is on one address, JSON, `camelCase`. Dates are `YYYY-MM-DD` in the workshop's time zone; moments are ISO 8601 in UTC, and the interface shows them in the zone from `workshop.timeZone`.
 
 Sign-in uses a session cookie. Requests that change something also send the `X-XSRF-TOKEN` header with the value of the `XSRF-TOKEN` cookie.
 
