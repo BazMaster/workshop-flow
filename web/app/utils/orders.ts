@@ -34,6 +34,24 @@ export interface OrderFilter {
   search: string
 }
 
+/** The filter in the address of the board, for example `/?state=cancelled&late=1`. Unknown values are ignored. */
+export function filterFromQuery(query: Record<string, unknown>): OrderFilter {
+  return {
+    state: query.state === 'completed' || query.state === 'cancelled' ? query.state : 'active',
+    lateOnly: query.late === '1',
+    search: typeof query.search === 'string' ? query.search : '',
+  }
+}
+
+/** Only what differs from the plain board, so its address stays short. */
+export function filterToQuery({ state, lateOnly, search }: OrderFilter): Record<string, string> {
+  return {
+    ...(state === 'active' ? {} : { state }),
+    ...(lateOnly ? { late: '1' } : {}),
+    ...(search ? { search } : {}),
+  }
+}
+
 export function isLate(order: Order): boolean {
   return (order.forecast?.lateDays ?? 0) > 0
 }
