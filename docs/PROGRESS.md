@@ -9,6 +9,7 @@ State on 2026-12-24.
 - Web: 88 tests pass, types and ESLint are clean.
 - End to end: 8 scenarios pass against the project started with `docker compose up --build --wait`, locally and in CI.
 - Use without demo mode: own database password, first person added by command, sign-in works, demo sign-in is closed.
+- A new user, given only the README, started a fresh copy and did every step in it.
 - Independent code review: two serious and six minor findings, then three minor ones after the fixes. All are fixed.
 - Exploratory testing: dates of 6 orders compared with a separate calculation, parallel requests, every action as every role, phone width. No serious failure. Eight of ten minor ones are fixed, two are open issues.
 
