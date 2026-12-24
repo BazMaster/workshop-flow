@@ -16,7 +16,7 @@ const { orders, lists, movedStages, loadList } = useOrders()
 const { today, holidays } = useWorkshop()
 const narrow = useNarrowScreen()
 
-const { state, lateOnly, search } = useBoardFilter()
+const { state, lateOnly, search, write: writeAddress } = useBoardFilter()
 
 // Loaded again on every visit: the old copy stays on the screen until the answer arrives.
 watch(state, now => void loadList(now), { immediate: true })
@@ -75,6 +75,7 @@ function resetFilters() {
         type="search"
         placeholder="Number, title or customer"
         aria-label="Search orders"
+        @change="writeAddress"
       >
       <NuxtLink
         v-if="user?.role === 'manager'"

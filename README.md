@@ -90,15 +90,34 @@ docker compose exec app with-secrets.sh php artisan person:add "Your Name" you@e
 
 ### Update from v0.1
 
-Make a copy of the database first, then take the new version and start it. Orders, files and history stay.
+Orders, files and history stay. Make a copy first, outside the project folder: the database, then the uploaded files with the generated secrets.
 
 ```sh
-docker compose exec db pg_dump -U workshop workshop > before-update.sql
+docker compose exec db pg_dump -U workshop -f /tmp/before-update.sql workshop
+docker compose cp db:/tmp/before-update.sql ../before-update.sql
+docker compose cp app:/data ../before-update-data
+```
+
+The last lines of `before-update.sql` must say "PostgreSQL database dump complete". Then take the new version and start it:
+
+```sh
 git fetch --tags && git checkout v0.2.0
 docker compose up --build --wait
 ```
 
 Keep `WORKSHOP_HOLIDAYS` in `.env` for this start: its days move to the *Closed days* page. After that the setting does nothing and you can delete it. If it has a wrong day, the start stops and `docker compose logs setup` names it.
+
+To go back, put the old database in place of the new one:
+
+```sh
+git checkout v0.1.0
+docker compose down
+docker volume rm workshop-flow_db
+docker compose up --wait db
+docker compose cp ../before-update.sql db:/tmp/before-update.sql
+docker compose exec db psql -U workshop -v ON_ERROR_STOP=1 -q -f /tmp/before-update.sql workshop
+docker compose up --build --wait
+```
 
 ## Development
 

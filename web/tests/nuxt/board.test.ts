@@ -29,6 +29,13 @@ async function openBoard(route: string) {
   return { wrapper, tab }
 }
 
+/** Typing sends only "input". setValue would also send "change", as if the person had left the field. */
+function type(wrapper: VueWrapper, text: string) {
+  const search = wrapper.find<HTMLInputElement>('.search')
+  search.element.value = text
+  return search.trigger('input')
+}
+
 const addressBecomes = (address: string) =>
   vi.waitFor(() => expect(useRouter().currentRoute.value.fullPath).toBe(address))
 
@@ -48,7 +55,7 @@ it('takes the tab and the filters from the address', async () => {
 it('writes the tab and the filters into the address', async () => {
   const { wrapper, tab } = await openBoard('/')
   await wrapper.find('.late-only input').setValue(true)
-  await wrapper.find('.search').setValue('sign')
+  await type(wrapper, 'sign')
   await addressBecomes('/?late=1&search=sign')
 
   await tab('Cancelled').trigger('click')
@@ -66,21 +73,31 @@ it('shows the plain board again after the link to it', async () => {
 it('keeps letters that are typed while the address is changing', async () => {
   const { wrapper } = await openBoard('/')
   const search = wrapper.find<HTMLInputElement>('.search')
-  await search.setValue('s')
+  await type(wrapper, 's')
   await addressBecomes('/?search=s')
   // This letter is typed after the address got the first one, and before the page hears about it.
-  const stop = useRouter().afterEach(() => void search.setValue('sign'))
-  await search.setValue('si')
-  await addressBecomes('/?search=si')
-  stop()
-  await flushPromises()
-  expect(search.element.value).toBe('sign')
+  const stop = useRouter().afterEach(() => {
+    stop()
+    void type(wrapper, 'sign')
+  })
+  await type(wrapper, 'si')
   await addressBecomes('/?search=sign')
+  expect(search.element.value).toBe('sign')
+})
+
+it('writes the search at once when the person leaves the field, for example to open an order', async () => {
+  const { wrapper } = await openBoard('/')
+  const replace = vi.spyOn(useRouter(), 'replace')
+  await type(wrapper, 'sign')
+  expect(replace).not.toHaveBeenCalled()
+  void wrapper.find('.search').trigger('change')
+  expect(replace).toHaveBeenCalledWith({ query: { search: 'sign' } })
+  replace.mockRestore()
 })
 
 it('does not write a search into the address of another page', async () => {
   const { wrapper } = await openBoard('/')
-  await wrapper.find('.search').setValue('sign')
+  await type(wrapper, 'sign')
   wrapper.unmount()
   mounted = undefined
   await useRouter().push('/shop')

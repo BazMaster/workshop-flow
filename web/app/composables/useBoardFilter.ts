@@ -17,7 +17,8 @@ export function useBoardFilter() {
   let written = JSON.stringify(query.value)
 
   let timer: ReturnType<typeof setTimeout> | undefined
-  // This page may be gone when the pause ends, and the address of another page must not change.
+  // The address of another page must not change, and a late write would cancel the way to that page.
+  onBeforeRouteLeave(() => clearTimeout(timer))
   onScopeDispose(() => clearTimeout(timer))
 
   function write() {
@@ -45,5 +46,5 @@ export function useBoardFilter() {
     search.value = filter.search
   })
 
-  return { state, lateOnly, search }
+  return { state, lateOnly, search, write }
 }

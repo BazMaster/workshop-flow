@@ -43,6 +43,27 @@ it('a slow answer from before a closed day does not bring the old dates back', a
   expect(session.value?.workshop.holidays).toEqual(['2026-03-09'])
 })
 
+it('an older answer is used when there is nothing better, but not after signing out', async () => {
+  givenState([])
+  const answers: ((response: Response) => void)[] = []
+  vi.stubGlobal('fetch', () => new Promise<Response>(resolve => answers.push(resolve)))
+  const { loadOrder, orders } = useOrders()
+
+  const first = loadOrder(1)
+  void loadOrder(1)
+  await vi.waitFor(() => expect(answers).toHaveLength(2))
+  answers[0]!(Response.json({ data: exampleOrder() }))
+  await first
+  expect(orders.value[1]?.version).toBe(4)
+
+  const last = loadOrder(1)
+  await vi.waitFor(() => expect(answers).toHaveLength(3))
+  useSession().forgetPerson()
+  answers[2]!(Response.json({ data: exampleOrder() }))
+  await last
+  expect(orders.value).toEqual({})
+})
+
 it('marks the stages that a live update moved', () => {
   givenState([exampleOrder()])
   useOrders().accept(lateOrder())

@@ -23,6 +23,9 @@ export function useOrders() {
   /** Grows with every request for a list or an order, so only the newest answer is used. */
   const requests = useState<Record<string, number>>('order-requests', () => ({}))
 
+  /** Grows when a person leaves. An answer for the previous person may have fields that the next one must not see. */
+  const visits = useState<number>('order-visits', () => 0)
+
   function accept(order: Order) {
     const next = withNewer(orders.value, order)
     if (next === orders.value) return
@@ -61,8 +64,13 @@ export function useOrders() {
     const key = `order-${id}`
     const request = (requests.value[key] ?? 0) + 1
     requests.value[key] = request
+    const visit = visits.value
     const result = await useApi().get<{ data: Order }>(`/api/orders/${id}`)
-    if (result.ok && requests.value[key] === request) accept(result.data.data)
+    if (!result.ok || visit !== visits.value) return result
+    // An older answer is still better than nothing or than an older version.
+    const order = result.data.data
+    const isNewest = requests.value[key] === request
+    if (isNewest || (orders.value[id]?.version ?? 0) < order.version) accept(order)
     return result
   }
 
@@ -83,6 +91,7 @@ export function useOrders() {
   }
 
   function forgetOrders() {
+    visits.value++
     orders.value = {}
     lists.value = {}
     movedStages.value = []

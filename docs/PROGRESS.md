@@ -6,10 +6,10 @@ State on 2026-12-24.
 
 - **Scope of v0.2.0:** a manager corrects real dates, the "Closed days" page replaces `WORKSHOP_HOLIDAYS`, the board keeps its tab and filters in the address (issue 3), a wrong day in the old setting is explained (issue 4), end-to-end tests in three browsers (issue 5).
 - API: 251 tests pass, Larastan level 8 and Pint are clean. Eleven deliberate breaks of the new code were each caught by a test.
-- Web: 110 tests pass, types and ESLint are clean. Five deliberate breaks were each caught.
+- Web: 112 tests pass, types and ESLint are clean. Deliberate breaks of the new code were each caught.
 - End to end: 11 scenarios in Chromium, Firefox and WebKit against the project started with Docker.
-- **Update from v0.1.0** with the demo data and two holidays in `.env`: orders, forecasts, history and holidays are identical before and after. A wrong day stops the update with a message and changes nothing. A later start without the setting keeps the days.
-- Independent code review: nothing serious, ten minor findings and two suspicions. All are fixed.
+- **Update from v0.1.0** with the demo data and two holidays in `.env`: orders, forecasts, history and holidays are identical before and after. A wrong day stops the update with a message and changes nothing. A later start without the setting keeps the days. The backup and the way back from the README were tried too.
+- Independent code review in three rounds. The first found nothing serious; the second found one serious mistake in the fixes (an order page could stay empty after a slow answer). All findings are fixed.
 - v0.1.0: use without demo mode, a walk by a new user, exploratory testing.
 
 ## Not verified
