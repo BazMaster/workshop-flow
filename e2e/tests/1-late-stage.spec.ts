@@ -68,6 +68,15 @@ test('the board works with a keyboard alone', async ({ browser }) => {
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(bar('Cutting')).toHaveAccessibleName(/in progress/)
 
+  // The pressed button is replaced by a form, and the next Tab must be inside that form.
+  await bar('Cutting').focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('dialog').getByRole('button', { name: 'Report a delay' }).focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'One day less' })).toBeFocused()
+  await page.keyboard.press('Escape')
+
   await bar('Cutting').focus()
   await page.keyboard.press('Shift+ArrowRight')
   await page.getByRole('dialog').getByLabel('What happened?').focus()
