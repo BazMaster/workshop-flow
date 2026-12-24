@@ -21,6 +21,7 @@ Sign-in uses a session cookie. Requests that change something also send the `X-X
 | `POST /api/stages/{id}/step-back` | `version`, `reason` | `{ data: Order }` |
 | `PUT /api/stages/{id}/delay` | `version`, `days` 0-60, `reason` (needed unless 0) | `{ data: Order }` |
 | `PUT /api/stages/{id}/hold` | `version`, `until` (date or null), `reason` (needed with a date) | `{ data: Order }` |
+| `PUT /api/stages/{id}/dates` | `version`, `startedOn`, `finishedOn` (null for a stage in progress), `reason` | `{ data: Order }` |
 | `GET /api/orders/{id}/history` | | `{ data: HistoryEntry[] }`, newest first |
 | `POST /api/orders/{id}/files` | form: `version`, `file`, `name?` | 201, `{ data: Order }` |
 | `POST /api/files/{id}/versions` | form: `version`, `file` | 201, `{ data: Order }` |

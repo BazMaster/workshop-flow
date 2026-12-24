@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('stages/{stage}/step-back', [StageController::class, 'stepBack']);
     Route::put('stages/{stage}/delay', [StageController::class, 'delay']);
     Route::put('stages/{stage}/hold', [StageController::class, 'hold']);
+    Route::put('stages/{stage}/dates', [StageController::class, 'correctDates']);
 
     Route::post('orders/{order}/files', [FileController::class, 'store']);
     Route::post('files/{file}/versions', [FileController::class, 'storeVersion']);

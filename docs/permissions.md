@@ -11,6 +11,7 @@ The server checks every rule. The interface hides what a person cannot do, but t
 | Cancel or restore an order | yes | no | no |
 | Start or finish a stage, report a delay, put on hold | any stage | `design` stages | `shop` stages |
 | Move a stage one step back | yes | no | no |
+| Correct the real start and finish of a stage | yes | no | no |
 | Download files | yes | yes | yes |
 | Upload a file or a new version | yes | yes | no |
 

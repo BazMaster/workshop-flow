@@ -55,7 +55,7 @@ export interface Stage {
   /** Working days between the baseline finish and the current finish. Negative means earlier. */
   movedDays: number
   /** What the signed-in person may do right now, by role and by state. */
-  can: { start: boolean, finish: boolean, delay: boolean, hold: boolean, stepBack: boolean }
+  can: { start: boolean, finish: boolean, delay: boolean, hold: boolean, stepBack: boolean, correctDates: boolean }
 }
 
 export interface FileVersion {
@@ -125,6 +125,7 @@ export type HistoryAction =
   | 'stage.stepped_back'
   | 'stage.delayed'
   | 'stage.held'
+  | 'stage.dates_corrected'
   | 'file.added'
   | 'file.version_added'
 

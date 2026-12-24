@@ -16,17 +16,13 @@ use App\Workshop\Workshop;
  */
 final readonly class OrderView
 {
-    private WorkCalendar $calendar;
-
-    public function __construct(private Forecast $forecast, Workshop $workshop)
-    {
-        $this->calendar = $workshop->calendar();
-    }
+    public function __construct(private Forecast $forecast, private Workshop $workshop) {}
 
     /** @return array<string, mixed> */
     public function for(Person $person, Order $order): array
     {
         $schedule = $this->forecast->of($order);
+        $calendar = $this->workshop->calendar();
         $cancelled = $order->state() === OrderState::Cancelled;
 
         return [
@@ -43,9 +39,9 @@ final readonly class OrderView
             'version' => $order->version,
             'forecast' => $schedule === null ? null : [
                 'finish' => $schedule->finish->toString(),
-                'lateDays' => $this->calendar->daysLate($order->due_date, $schedule->finish),
+                'lateDays' => $calendar->daysLate($order->due_date, $schedule->finish),
             ],
-            'stages' => $order->stages->map(fn (Stage $stage) => $this->stage($person, $stage, $schedule))->all(),
+            'stages' => $order->stages->map(fn (Stage $stage) => $this->stage($person, $stage, $schedule, $calendar))->all(),
             'files' => $order->files->map($this->file(...))->all(),
             'can' => [
                 'edit' => ! $cancelled && $person->can('update', $order),
@@ -57,7 +53,7 @@ final readonly class OrderView
     }
 
     /** @return array<string, mixed> */
-    private function stage(Person $person, Stage $stage, ?Schedule $schedule): array
+    private function stage(Person $person, Stage $stage, ?Schedule $schedule, WorkCalendar $calendar): array
     {
         $dates = $schedule?->stages[$stage->id] ?? null;
         $finish = $dates->finish ?? $stage->finished_on;
@@ -83,13 +79,14 @@ final readonly class OrderView
             'baselineFinish' => $stage->baseline_finish?->toString(),
             'movedDays' => $finish === null || $stage->baseline_finish === null
                 ? 0
-                : $this->calendar->workingDaysBetween($stage->baseline_finish, $finish),
+                : $calendar->workingDaysBetween($stage->baseline_finish, $finish),
             'can' => [
                 'start' => $works && $stage->isReady(),
                 'finish' => $works && $status === StageStatus::InProgress,
                 'delay' => $works && $status === StageStatus::InProgress,
                 'hold' => $works && $status === StageStatus::ToDo,
                 'stepBack' => $schedule !== null && $status !== StageStatus::ToDo && $person->can('stepBack', $stage),
+                'correctDates' => $schedule !== null && $status !== StageStatus::ToDo && $person->can('correctDates', $stage),
             ],
         ];
     }

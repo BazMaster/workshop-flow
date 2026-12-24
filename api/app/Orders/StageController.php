@@ -75,6 +75,29 @@ final class StageController
         ), $person);
     }
 
+    public function correctDates(Request $request, Stage $stage, #[CurrentUser] Person $person): JsonResponse
+    {
+        Gate::authorize('correctDates', $stage);
+        $rules = $this->workshop->dayRules(array_values(array_filter([
+            $stage->started_on?->toString(),
+            $stage->finished_on?->toString(),
+        ])));
+        $request->validate([
+            'startedOn' => ['required', ...$rules],
+            'finishedOn' => ['present', 'nullable', ...$rules],
+            'reason' => ['required', 'string', 'max:500'],
+        ], attributes: ['startedOn' => 'start', 'finishedOn' => 'finish']);
+
+        return $this->answer($this->work->correctDates(
+            $stage,
+            $person,
+            $this->version($request),
+            Day::of($request->string('startedOn')->toString()),
+            $request->filled('finishedOn') ? Day::of($request->string('finishedOn')->toString()) : null,
+            $request->string('reason')->toString(),
+        ), $person);
+    }
+
     private function version(Request $request): int
     {
         $request->validate(['version' => ['required', 'integer', 'between:1,2147483647']]);

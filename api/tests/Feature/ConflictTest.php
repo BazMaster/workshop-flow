@@ -36,4 +36,5 @@ test('every action checks the version', function (string $method, string $url, a
     'step back' => ['POST', '/api/stages/{stage}/step-back', ['reason' => 'x']],
     'delay' => ['PUT', '/api/stages/{stage}/delay', ['days' => 1, 'reason' => 'x']],
     'hold' => ['PUT', '/api/stages/{stage}/hold', ['until' => null]],
+    'correct the dates' => ['PUT', '/api/stages/{stage}/dates', ['startedOn' => '2026-03-01', 'finishedOn' => null, 'reason' => 'x']],
 ]);

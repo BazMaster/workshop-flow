@@ -18,4 +18,10 @@ final class StagePolicy
     {
         return $person->isManager();
     }
+
+    /** Real dates decide who was late, so the team that was late does not change them. See decision 6. */
+    public function correctDates(Person $person): bool
+    {
+        return $person->isManager();
+    }
 }

@@ -47,6 +47,10 @@ export function useStageActions() {
     hold: (order: Order, stage: Stage, version: number, until: Day | null, reason: string) => finishAction(
       order, useApi().put(`/api/stages/${stage.id}/hold`, { version, until, reason: reason || null }),
       until ? `${stage.name} is on hold until ${formatDay(until)}.` : `${stage.name}: hold removed.`),
+
+    correctDates: (order: Order, stage: Stage, version: number, startedOn: Day, finishedOn: Day | null, reason: string) => finishAction(
+      order, useApi().put(`/api/stages/${stage.id}/dates`, { version, startedOn, finishedOn, reason }),
+      `${stage.name}: dates corrected.`),
   }
 }
 
