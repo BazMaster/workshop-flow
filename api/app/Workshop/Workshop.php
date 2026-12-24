@@ -40,16 +40,19 @@ final readonly class Workshop
     /**
      * Validation rules for a day that somebody typed. A wrong year, such as 2062, would stretch the board for everybody.
      *
+     * @param  list<string>  $known  days that are already saved; an old order must stay editable
      * @return list<string>
      */
-    public function dayRules(): array
+    public function dayRules(array $known = []): array
     {
-        $threeYears = 3 * 365;
+        $threeYears = 3 * 366;
 
         return [
+            'bail',
+            'string',
             'date_format:Y-m-d',
-            'after:'.$this->today()->plus(-$threeYears)->toString(),
-            'before:'.$this->today()->plus($threeYears)->toString(),
+            'after_or_equal:'.min([$this->today()->plus(-$threeYears)->toString(), ...$known]),
+            'before_or_equal:'.max([$this->today()->plus($threeYears)->toString(), ...$known]),
         ];
     }
 

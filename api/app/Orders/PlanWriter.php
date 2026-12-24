@@ -42,11 +42,12 @@ final readonly class PlanWriter
                 throw ValidationException::withMessages(['order' => 'The order is cancelled. Restore it first.']);
             }
 
-            $before = $this->snapshot($order);
+            $places = $order->stages->mapWithKeys(fn (Stage $stage) => [$stage->id => $stage->position + 1])->all();
+            $before = $this->snapshot($order, $places);
             $this->writeFields($order, $plan);
             $order->save();
             $this->writeStages($order, $plan);
-            $changes = $this->difference($before, $this->snapshot($order));
+            $changes = $this->difference($before, $this->snapshot($order, $places));
 
             return $changes === [] ? null : new Entry(Action::OrderUpdated, changes: $changes);
         });
@@ -151,14 +152,15 @@ final readonly class PlanWriter
      * "id" values are compared, "text" is what history shows. Two stages may have the same name,
      * so a comparison of names would miss a real change.
      *
+     * @param  array<int, int>  $places  see label()
      * @return array<int, array{name: string|null, fields: array<string, array{id: mixed, text: string|int|null}>}>
      */
-    private function snapshot(Order $order): array
+    private function snapshot(Order $order, array $places): array
     {
         $plain = fn (string|int|null $value) => ['id' => $value, 'text' => $value];
         $list = fn (Collection $stages) => [
             'id' => $stages->map(fn (Stage $stage) => $stage->id)->values()->all(),
-            'text' => $stages->map(fn (Stage $stage) => $this->label($stage, $order))->implode(', ') ?: null,
+            'text' => $stages->map(fn (Stage $stage) => $this->label($stage, $order, $places))->implode(', ') ?: null,
         ];
 
         $snapshot = [0 => ['name' => null, 'fields' => [
@@ -172,7 +174,7 @@ final readonly class PlanWriter
         ]]];
 
         foreach ($order->stages as $stage) {
-            $snapshot[$stage->id] = ['name' => $this->label($stage, $order), 'fields' => [
+            $snapshot[$stage->id] = ['name' => $this->label($stage, $order, $places), 'fields' => [
                 'name' => $plain($stage->name),
                 'team' => $plain($stage->team->value),
                 'durationDays' => $plain($stage->duration_days),
@@ -184,12 +186,18 @@ final readonly class PlanWriter
         return $snapshot;
     }
 
-    /** The name, with the place in the plan if another stage has the same name: "Panel (stage 2)". */
-    private function label(Stage $stage, Order $order): string
+    /**
+     * The name, with the place in the plan if another stage has the same name: "Panel (stage 2)".
+     *
+     * @param  array<int, int>  $places  places before the change, by stage id, so that a moved stage keeps its label
+     */
+    private function label(Stage $stage, Order $order, array $places): string
     {
         $isUnique = $order->stages->where('name', $stage->name)->count() === 1;
 
-        return $isUnique ? $stage->name : "{$stage->name} (stage ".($stage->position + 1).')';
+        $place = $places[$stage->id] ?? $stage->position + 1;
+
+        return $isUnique ? $stage->name : "{$stage->name} (stage {$place})";
     }
 
     /**

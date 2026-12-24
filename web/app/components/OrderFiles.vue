@@ -8,6 +8,7 @@ const props = defineProps<{ order: Order }>()
 const { session } = useSession()
 const { accept } = useOrders()
 const { showNotice } = useNotice()
+const { timeZone } = useWorkshop()
 
 const limits = computed(() => session.value?.upload ?? { maxBytes: 0, extensions: [] })
 const acceptTypes = computed(() => limits.value.extensions.map(extension => `.${extension.replace(/^\./, '')}`).join(','))
@@ -141,7 +142,7 @@ async function upload() {
               ><AppIcon name="file" />{{ file.name }}</a>
               <p class="hint">
                 Version {{ file.versions[0].number }}, newest · {{ formatSize(file.versions[0].size) }} ·
-                {{ file.versions[0].uploadedBy }}, {{ formatMoment(file.versions[0].createdAt) }}
+                {{ file.versions[0].uploadedBy }}, {{ formatMoment(file.versions[0].createdAt, timeZone) }}
               </p>
             </div>
             <label
@@ -169,7 +170,7 @@ async function upload() {
                   download
                 >Version {{ old.number }}</a>
                 <span class="hint">
-                  {{ old.originalName }} · {{ formatSize(old.size) }} · {{ old.uploadedBy }}, {{ formatMoment(old.createdAt) }}
+                  {{ old.originalName }} · {{ formatSize(old.size) }} · {{ old.uploadedBy }}, {{ formatMoment(old.createdAt, timeZone) }}
                 </span>
               </li>
             </ul>

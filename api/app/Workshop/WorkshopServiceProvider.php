@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 final class WorkshopServiceProvider extends ServiceProvider
 {
@@ -33,9 +34,13 @@ final class WorkshopServiceProvider extends ServiceProvider
         Gate::policy(Order::class, OrderPolicy::class);
         Gate::policy(Stage::class, StagePolicy::class);
 
-        RateLimiter::for('sign-in', fn (Request $request) => [
-            Limit::perMinute(10)->by('email:'.$request->string('email')->lower().'|'.$request->ip()),
-            Limit::perMinute(60)->by('ip:'.$request->ip()),
-        ]);
+        RateLimiter::for('sign-in', function (Request $request): array {
+            $email = $request->input('email');
+
+            return [
+                Limit::perMinute(10)->by('email:'.(is_string($email) ? Str::lower($email) : '').'|'.$request->ip()),
+                Limit::perMinute(60)->by('ip:'.$request->ip()),
+            ];
+        });
     }
 }

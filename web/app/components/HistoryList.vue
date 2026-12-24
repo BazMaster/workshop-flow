@@ -4,6 +4,7 @@ import { formatMoment } from '~/utils/calendar'
 import { describeEntry } from '~/utils/history'
 import { ROLE_LABELS } from '~/utils/labels'
 
+const { timeZone } = useWorkshop()
 const props = defineProps<{ entries: HistoryEntry[], compact?: boolean }>()
 const items = computed(() => props.entries.map(entry => ({ entry, text: describeEntry(entry) })))
 </script>
@@ -18,7 +19,7 @@ const items = computed(() => props.entries.map(entry => ({ entry, text: describe
       :key="entry.id"
     >
       <p class="when">
-        <time :datetime="entry.createdAt">{{ formatMoment(entry.createdAt) }}</time>
+        <time :datetime="entry.createdAt">{{ formatMoment(entry.createdAt, timeZone) }}</time>
         <span v-if="!compact"> · {{ ROLE_LABELS[entry.actor.role] }}</span>
       </p>
       <div>

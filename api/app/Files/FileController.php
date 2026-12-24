@@ -49,7 +49,7 @@ final class FileController
     private function checkedUpload(Request $request): UploadedFile
     {
         $request->validate([
-            'version' => ['required', 'integer'],
+            'version' => ['required', 'integer', 'between:1,2147483647'],
             'name' => ['nullable', 'string', 'max:120'],
             'file' => ['bail', 'required', new AllowedFile],
         ]);

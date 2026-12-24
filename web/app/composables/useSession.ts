@@ -43,6 +43,7 @@ export function useSession() {
 export function useWorkshop() {
   const { session } = useSession()
   return {
+    timeZone: computed(() => session.value?.workshop.timeZone ?? 'UTC'),
     today: computed(() => session.value?.workshop.today ?? ''),
     holidays: computed(() => session.value?.workshop.holidays ?? []),
   }

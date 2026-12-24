@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addWorkingDays, daysBetween, formatDayLong, formatSpan, mondayOf, openDayFrom, workingDaysBetween } from '~/utils/calendar'
+import { addDays, addWorkingDays, daysBetween, formatDayLong, formatMoment, formatSpan, mondayOf, openDayFrom, workingDaysBetween } from '~/utils/calendar'
 
 const HOLIDAYS = ['2026-04-03', '2026-04-06']
 
@@ -49,4 +49,11 @@ it('writes a one-day stage as one date', () => {
   expect(formatSpan('2026-03-10', '2026-03-10')).toBe('Tue 10 Mar')
   expect(formatSpan('2026-03-04', '2026-03-05')).toBe('Wed 4 Mar – Thu 5 Mar')
   expect(formatSpan(null, null)).toBe('No dates')
+})
+
+describe('moments', () => {
+  it('are shown in the time zone of the workshop, not of the reader', () => {
+    expect(formatMoment('2026-12-23T23:51:00Z', 'UTC')).toBe('23 Dec, 23:51')
+    expect(formatMoment('2026-12-23T23:51:00Z', 'Europe/Berlin')).toBe('24 Dec, 00:51')
+  })
 })

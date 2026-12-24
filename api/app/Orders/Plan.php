@@ -18,6 +18,8 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class Plan
 {
+    private const int MAX_STAGES = 40;
+
     /**
      * @param  list<PlanStage>  $stages
      */
@@ -34,9 +36,14 @@ final readonly class Plan
     /**
      * @throws ValidationException
      */
-    public static function from(Request $request, Workshop $workshop): self
+    public static function from(Request $request, Workshop $workshop, ?Order $current = null): self
     {
-        $day = $workshop->dayRules();
+        $day = $workshop->dayRules($current === null ? [] : [
+            $current->start_date->toString(),
+            $current->due_date->toString(),
+        ]);
+
+        self::checkSize($request->input('stages'));
 
         /**
          * @var array{title: string, customer: string, customerContact?: string|null, internalNote?: string|null, startDate: string, dueDate: string, stages: list<array{key: string, name: string, team: string, durationDays: int|string, notBefore?: string|null, dependsOn?: list<string>}>} $input
@@ -47,15 +54,15 @@ final readonly class Plan
             'customerContact' => ['nullable', 'string', 'max:500'],
             'internalNote' => ['nullable', 'string', 'max:2000'],
             'startDate' => ['required', ...$day],
-            'dueDate' => ['required', ...$day, 'after_or_equal:startDate'],
-            'stages' => ['required', 'list', 'max:40'],
+            'dueDate' => ['required', ...$day, ...(is_string($request->input('startDate')) ? ['after_or_equal:startDate'] : [])],
+            'stages' => ['required', 'list'],
             'stages.*' => ['array'],
             'stages.*.key' => ['required', 'string', 'max:40', 'distinct:strict'],
             'stages.*.name' => ['required', 'string', 'max:120'],
             'stages.*.team' => ['required', Rule::enum(Team::class)],
             'stages.*.durationDays' => ['required', 'integer', 'between:1,365'],
             'stages.*.notBefore' => ['nullable', ...$day],
-            'stages.*.dependsOn' => ['array', 'list', 'max:40'],
+            'stages.*.dependsOn' => ['array', 'list'],
             'stages.*.dependsOn.*' => ['required', 'string'],
         ], attributes: [
             'dueDate' => 'due date',
@@ -85,6 +92,29 @@ final readonly class Plan
         $plan->checkDependencies();
 
         return $plan;
+    }
+
+    /**
+     * The validator checks every item before it counts them, which takes many seconds for a huge list.
+     *
+     * @throws ValidationException
+     */
+    private static function checkSize(mixed $stages): void
+    {
+        if (! is_array($stages)) {
+            return;
+        }
+
+        $tooMany = count($stages) > self::MAX_STAGES;
+
+        foreach ($tooMany ? [] : $stages as $stage) {
+            $dependsOn = is_array($stage) ? $stage['dependsOn'] ?? [] : [];
+            $tooMany = $tooMany || (is_array($dependsOn) && count($dependsOn) > self::MAX_STAGES);
+        }
+
+        if ($tooMany) {
+            throw ValidationException::withMessages(['stages' => 'A plan can have at most '.self::MAX_STAGES.' stages.']);
+        }
     }
 
     /**

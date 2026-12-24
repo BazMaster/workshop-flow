@@ -87,7 +87,7 @@ export function session(role: 'manager' | 'designer' | 'worker' = 'manager'): Se
   return {
     user: { id: 1, name: 'Mia Hart', role },
     demoMode: true,
-    workshop: { name: 'Alder & Finch Workshop', today: TODAY, holidays: ['2026-04-03'] },
+    workshop: { name: 'Alder & Finch Workshop', timeZone: 'UTC', today: TODAY, holidays: ['2026-04-03'] },
     realtime: null,
     upload: { maxBytes: 1_000_000, extensions: ['pdf', 'png'] },
   }

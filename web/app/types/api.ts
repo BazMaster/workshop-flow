@@ -21,6 +21,8 @@ export interface Session {
   demoMode: boolean
   workshop: {
     name: string
+    /** Every day and time on the screen is in this zone, as "today" is. */
+    timeZone: string
     today: Day
     /** Holidays from the configuration. Saturday and Sunday are always closed. */
     holidays: Day[]

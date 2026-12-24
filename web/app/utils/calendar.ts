@@ -99,9 +99,9 @@ export function formatSpan(start: Day | null, finish: Day | null): string {
   return `${formatDayLong(start)} – ${formatDayLong(finish)}`
 }
 
-/** A moment in the time zone of the person who is reading. */
-export function formatMoment(moment: Moment): string {
+/** A moment in the time zone of the workshop, so that history agrees with the days on the board. */
+export function formatMoment(moment: Moment, timeZone: string): string {
   return new Date(moment).toLocaleString('en-GB', {
-    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone,
   })
 }

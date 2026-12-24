@@ -71,3 +71,13 @@ test('saving works when the WebSocket server is down', function () {
     // It really tried: the failure is in the log.
     Exceptions::assertReported(BroadcastException::class);
 });
+
+test('a malformed request for a channel is refused', function () {
+    $this->actingAs(manager());
+
+    foreach ([null, '', 'x', []] as $socketId) {
+        $this->postJson('/api/broadcasting/auth', ['socket_id' => $socketId, 'channel_name' => 'private-board'])->assertUnprocessable();
+    }
+    joinChannel('presence-orders.abc.plan')->assertForbidden();
+    joinChannel('presence-orders.99999999999999999999.plan')->assertForbidden();
+});

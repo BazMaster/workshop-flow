@@ -89,3 +89,7 @@ test('visitors of the demo do not use up the attempts of each other', function (
         $this->postJson('/api/demo-session', ['role' => 'worker'])->assertOk();
     }
 });
+
+test('a sign-in with lists instead of texts is refused', function () {
+    $this->postJson('/api/session', ['email' => [], 'password' => []])->assertUnprocessable();
+});
