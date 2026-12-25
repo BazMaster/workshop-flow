@@ -10,6 +10,8 @@ x-app: &app
     WORKSHOP_TIMEZONE: ${WORKSHOP_TIMEZONE:-UTC}
     # Only for the update from v0.1, which moves these days to the "Closed days" page.
     WORKSHOP_HOLIDAYS: ${WORKSHOP_HOLIDAYS:-}
+    # Materials and deliveries. Set to false to turn the module off: its data stays in the database.
+    WORKSHOP_MATERIALS: ${WORKSHOP_MATERIALS:-true}
     # Set to true when the site is served over HTTPS.
     SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
     # Host names that may open a WebSocket, separated by commas.
