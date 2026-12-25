@@ -33,6 +33,7 @@ final class HistoryView
                 return [
                     'field' => $change['field'],
                     'stage' => $change['stage'],
+                    ...(isset($change['item']) ? ['item' => $change['item']] : []),
                     'from' => $hidden ? null : $change['from'],
                     'to' => $hidden ? null : $change['to'],
                     'hidden' => $hidden,

@@ -20,7 +20,7 @@ final class OrderController
     /** More orders than one workshop has open at once. Older finished orders are cut off. */
     private const int LIMIT = 200;
 
-    public function __construct(private readonly OrderView $view, private readonly Workshop $workshop) {}
+    public function __construct(private readonly OrderView $view, private readonly Forecast $forecast, private readonly Workshop $workshop) {}
 
     public function index(Request $request, #[CurrentUser] Person $person): JsonResponse
     {
@@ -34,7 +34,10 @@ final class OrderController
             OrderState::Cancelled => $orders->whereNotNull('cancelled_at')->latest('cancelled_at'),
         };
 
-        return new JsonResponse(['data' => $orders->get()->map(fn (Order $order) => $this->view->for($person, $order))]);
+        $found = $orders->get();
+        $this->forecast->load($found);
+
+        return new JsonResponse(['data' => $found->map(fn (Order $order) => $this->view->for($person, $order))]);
     }
 
     public function show(Order $order, #[CurrentUser] Person $person): JsonResponse

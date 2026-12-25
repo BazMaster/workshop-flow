@@ -31,7 +31,8 @@ final class FillDemo extends Command
         }
 
         if ($this->option('fresh')) {
-            DB::statement('TRUNCATE people, orders, stages, stage_dependencies, files, file_versions, history, closed_days, closed_day_changes, sessions RESTART IDENTITY');
+            // CASCADE: modules have their own tables that belong to the stages.
+            DB::statement('TRUNCATE people, orders, stages, stage_dependencies, files, file_versions, history, closed_days, closed_day_changes, sessions RESTART IDENTITY CASCADE');
             Storage::deleteDirectory('files');
             $closedDays->forget();
         } elseif (Person::query()->exists()) {
