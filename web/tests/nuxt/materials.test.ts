@@ -98,6 +98,17 @@ describe('the list of a stage', () => {
     expect(useNotice().notice.value?.text).toBe('Hinges: expected Mon 9 Mar. WF-1001: finish 10 Mar → 12 Mar.')
   })
 
+  it('an empty date is not the answer "not known"', async () => {
+    const api = fakeApi({ writes: [DATE_PREVIEW] })
+    const { wrapper, press } = await openStage(orderWith(14, [material({ expectedOn: '2026-03-09', state: 'expected' })]))
+    await press('Change the date')
+    await wrapper.find('input[type=date]').setValue('')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Choose a day, or “Not known”.')
+    expect(api.writes().map(call => call.path)).toEqual(['/api/materials/expected/preview'])
+  })
+
   it('a second tap while the first one runs sends nothing, and a conflict is explained', async () => {
     const api = fakeApi({ writes: [{ status: 409, data: conflict() }] })
     const { wrapper, button } = await openStage(orderWith(14, [material()]))

@@ -40,7 +40,8 @@ const closedHint = computed(() => day.value && isClosed(day.value, holidays.valu
   ? `The workshop is closed on ${formatDayLong(day.value)}, so work can start on ${formatDayLong(openDayFrom(day.value, holidays.value))}.`
   : null)
 
-function choose(value: string | null) {
+/** An empty or half-typed date is no answer. "Not known" has its own button. */
+function choose(value: string | null | undefined) {
   day.value = value
   clear()
 }
@@ -84,7 +85,7 @@ async function save() {
         type="date"
         :min="today"
         :value="day ?? ''"
-        @input="choose(($event.target as HTMLInputElement).value || null)"
+        @input="choose(($event.target as HTMLInputElement).value || undefined)"
       >
     </div>
     <div
