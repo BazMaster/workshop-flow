@@ -29,6 +29,8 @@ jobs:
         run: docker compose -f compose.dev.yml run --rm --no-deps api composer analyse
       - name: Tests
         run: docker compose -f compose.dev.yml run --rm api composer test
+      - name: Tests without the materials module
+        run: docker compose -f compose.dev.yml run --rm api composer test:without-materials
       - name: Known security problems in packages
         run: docker compose -f compose.dev.yml run --rm --no-deps api composer audit
 
