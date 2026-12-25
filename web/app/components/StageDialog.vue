@@ -3,6 +3,7 @@ import type { HistoryEntry, Order } from '~/types/api'
 import type { ApiResult } from '~/utils/apiClient'
 import { addDays, formatDayLong, formatSpan } from '~/utils/calendar'
 import { countDays, LOOK_LABELS, movedText, stageLook } from '~/utils/labels'
+import { hereText, materialsOf, missingOf, waitText } from '~/utils/materials'
 import { MAX_DELAY_DAYS, type StageProposal } from '~/utils/timeline'
 
 const props = defineProps<{
@@ -13,10 +14,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: [] }>()
 
-type FormName = 'delay' | 'hold' | 'step_back' | 'dates'
+type FormName = 'start' | 'delay' | 'hold' | 'step_back' | 'dates'
 
 const actions = useStageActions()
-const { today } = useWorkshop()
+const materials = useMaterials()
+const { today, holidays } = useWorkshop()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const id = useId()
 
@@ -86,7 +88,14 @@ async function run(request: Promise<ApiResult<unknown>>) {
 }
 
 function start() {
+  if (stage.value && missingOf(stage.value).length > 0) form.value = 'start'
+  else startWithout()
+}
+function startWithout() {
   if (stage.value) void run(actions.start(props.order, stage.value, version.value))
+}
+function startWithAll() {
+  if (stage.value) void run(materials.arriveAndStart(props.order, stage.value, version.value))
 }
 function finish() {
   if (stage.value) void run(actions.finish(props.order, stage.value, version.value))
@@ -157,6 +166,10 @@ function stepBack(why: string) {
             v-if="stage.movedDays !== 0"
             class="moved"
           >{{ movedText(stage.movedDays) }}</span>
+          <span
+            v-if="waitText(stage, today, holidays)"
+            class="moved"
+          >{{ waitText(stage, today, holidays) }}</span>
         </dd>
         <template v-if="stage.movedDays !== 0">
           <dt>First plan</dt>
@@ -175,6 +188,10 @@ function stepBack(why: string) {
         <template v-if="stage.holdUntil">
           <dt>On hold until</dt>
           <dd>{{ formatDayLong(stage.holdUntil) }}: {{ stage.holdReason }}</dd>
+        </template>
+        <template v-if="materialsOf(stage).length">
+          <dt>Materials</dt>
+          <dd>{{ hereText(stage) }}</dd>
         </template>
         <template v-if="followedBy.length">
           <dt>Followed by</dt>
@@ -202,8 +219,19 @@ function stepBack(why: string) {
         {{ problem }}
       </p>
 
+      <StartChoice
+        v-if="form === 'start' && stage.can.start"
+        class="form"
+        tabindex="-1"
+        :stage="stage"
+        :busy="busy"
+        @all="startWithAll"
+        @without="startWithout"
+        @cancel="form = null"
+      />
+
       <form
-        v-if="form === 'delay' && stage.can.delay"
+        v-else-if="form === 'delay' && stage.can.delay"
         class="form"
         tabindex="-1"
         @submit.prevent="saveDelay"

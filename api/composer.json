@@ -36,6 +36,11 @@
             "Composer\\Config::disableProcessTimeout",
             "pest"
         ],
+        "test:without-materials": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv WORKSHOP_MATERIALS=false",
+            "pest"
+        ],
         "analyse": "phpstan analyse --memory-limit=1G",
         "style": "pint --test",
         "style:fix": "pint"

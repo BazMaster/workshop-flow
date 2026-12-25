@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Action $action
  * @property string|null $stage
  * @property string|null $reason
- * @property list<array{field: string, stage: string|null, from: string|int|null, to: string|int|null}> $changes
+ * @property list<array{field: string, stage: string|null, from: string|int|null, to: string|int|null, item?: string|null}> $changes
  * @property Day|null $forecast_before
  * @property Day|null $forecast_after
  * @property int $order_version

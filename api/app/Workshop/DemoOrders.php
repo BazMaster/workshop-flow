@@ -63,6 +63,8 @@ final class DemoOrders
             $this->marketStalls();
             $this->finishedShelves();
             $this->cancelledKiosk();
+            $this->at(-1);
+            DemoFilled::dispatch($this->day(...));
         } finally {
             Date::setTestNow();
         }

@@ -8,7 +8,7 @@ Workshop Flow tracks projects and deadlines for small manufacturers. When one st
 
 **Stack:** Laravel 13 API, PostgreSQL, Laravel Reverb, Nuxt, TypeScript, Pest, Vitest, Playwright.
 
-**Out of scope for v0.1.0:** inventory, accounting, several companies in one database, a mobile app, a Windows program.
+**Out of scope:** inventory (the list of materials of a stage is not a stock), accounting, several companies in one database, a mobile app, a Windows program.
 
 ## Start of every session
 
@@ -26,6 +26,7 @@ PHP and Composer run in Docker, not on the host. Keep this table correct. `dev` 
 | Fill the demo again | `docker compose exec app with-secrets.sh php artisan demo:fill --fresh` |
 | Install packages for development | `dev api composer install`, `dev web npm ci` |
 | API tests | `dev api composer test` |
+| API tests without the materials module | `dev api composer test:without-materials` |
 | One API test | `dev api vendor/bin/pest --filter "a delay moves"` |
 | API static analysis | `dev api composer analyse` |
 | API code style: check, fix | `dev api composer style`, `dev api composer style:fix` |
@@ -39,6 +40,7 @@ Host ports: use only 8150-8159.
 
 - Keep schedule calculation free of Laravel and the database. It is the core of the project and needs the most tests.
 - Reject circular dependencies, and account for working days.
+- Orders, dates and history do not know the module `api/app/Materials`. It answers through `Orders\StageNeeds`, and only `Orders\Forecast` asks. `ArchitectureTest` checks it, and all tests must pass with the module on and off.
 - Enforce permissions on the server. Test forbidden actions for every role, including WebSocket channels.
 - If two people edit the same order, the second one sees a conflict. No change is lost silently.
 - Record who changed what and when for every business change.

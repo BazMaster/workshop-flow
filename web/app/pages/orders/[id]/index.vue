@@ -199,6 +199,10 @@ function restoreOrder() {
                 movedText(stage.movedDays) ?? '',
               ].filter(Boolean).join(' · ') }}
             </span>
+            <StageMaterials
+              :order="order"
+              :stage="stage"
+            />
           </li>
         </ol>
       </section>
@@ -313,6 +317,13 @@ header {
   border-top: 1px solid var(--line);
   gap: 2px 16px;
   grid-template-columns: minmax(130px, 1.2fr) 80px 90px 190px 2fr;
+}
+
+/* One more column in all rows, so that the others stay in line. */
+@media (min-width: 961px) {
+  .stages:has(.materials) li {
+    grid-template-columns: minmax(130px, 1.2fr) 80px 90px 190px 2fr 100px;
+  }
 }
 
 .stages button {

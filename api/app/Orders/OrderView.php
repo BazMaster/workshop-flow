@@ -21,6 +21,7 @@ final readonly class OrderView
     /** @return array<string, mixed> */
     public function for(Person $person, Order $order): array
     {
+        $this->forecast->load([$order]);
         $schedule = $this->forecast->of($order);
         $calendar = $this->workshop->calendar();
         $cancelled = $order->state() === OrderState::Cancelled;
@@ -41,7 +42,8 @@ final readonly class OrderView
                 'finish' => $schedule->finish->toString(),
                 'lateDays' => $calendar->daysLate($order->due_date, $schedule->finish),
             ],
-            'stages' => $order->stages->map(fn (Stage $stage) => $this->stage($person, $stage, $schedule, $calendar))->all(),
+            'forecastConfirmed' => $this->forecast->isConfirmed($order),
+            'stages' => $order->stages->map(fn (Stage $stage) => $this->stage($person, $order, $stage, $schedule, $calendar))->all(),
             'files' => $order->files->map($this->file(...))->all(),
             'can' => [
                 'edit' => ! $cancelled && $person->can('update', $order),
@@ -53,7 +55,7 @@ final readonly class OrderView
     }
 
     /** @return array<string, mixed> */
-    private function stage(Person $person, Stage $stage, ?Schedule $schedule, WorkCalendar $calendar): array
+    private function stage(Person $person, Order $order, Stage $stage, ?Schedule $schedule, WorkCalendar $calendar): array
     {
         $dates = $schedule?->stages[$stage->id] ?? null;
         $finish = $dates->finish ?? $stage->finished_on;
@@ -88,6 +90,7 @@ final readonly class OrderView
                 'stepBack' => $schedule !== null && $status !== StageStatus::ToDo && $person->can('stepBack', $stage),
                 'correctDates' => $schedule !== null && $status !== StageStatus::ToDo && $person->can('correctDates', $stage),
             ],
+            ...$this->forecast->describeNeeds($person, $order, $stage),
         ];
     }
 

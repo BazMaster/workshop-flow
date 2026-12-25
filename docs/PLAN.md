@@ -26,6 +26,7 @@ One address means one session cookie, no CORS and no tokens in the browser.
 | `api/app/Orders` | Orders and stages: rules, version check, HTTP |
 | `api/app/Files` | File versions, limits, download |
 | `api/app/Audit` | History: write and read |
+| `api/app/Materials` | Since 0.3: what a stage waits for. Can be turned off; the orders do not know it ([decision 8](decisions/008-orders-do-not-know-materials.md)) |
 | `api/app/Access` | People, roles, sign-in, channels |
 | `web/` | Nuxt app without server rendering: board, order, shop screen |
 | `e2e/` | Playwright scenarios against the running project |

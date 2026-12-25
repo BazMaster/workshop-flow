@@ -11,6 +11,9 @@ return [
     // Only for the update from v0.1: the migration moves these days into the database once. Now they are set on a screen.
     'holidays' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('WORKSHOP_HOLIDAYS', ''))))),
 
+    // The module "materials and deliveries". When it is off, its data stays in the database and the dates ignore it.
+    'materials' => (bool) env('WORKSHOP_MATERIALS', true),
+
     // Addresses of HTTPS proxies whose X-Forwarded-For is believed, separated by commas, or "*".
     'trusted_proxies' => env('TRUSTED_PROXIES') ?: null,
 

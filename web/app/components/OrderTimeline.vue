@@ -2,6 +2,7 @@
 import type { Order } from '~/types/api'
 import { addWorkingDays, daysBetween, formatDay, formatMonth, formatSpan, weekdayOf } from '~/utils/calendar'
 import { LOOK_LABELS, movedText, stageLook, TEAM_LABELS } from '~/utils/labels'
+import { waitText } from '~/utils/materials'
 import { boardAxis, datedStages, DAY_WIDTH, dayToX, movableDay, proposalFor, stageAfterKey, type BoardKey, type DatedStage, type StageProposal } from '~/utils/timeline'
 
 const props = defineProps<{
@@ -211,6 +212,7 @@ const tipStyle = computed(() => {
         <span v-if="movedText(pointedStage.movedDays)">{{ movedText(pointedStage.movedDays) }}</span>
         <span v-if="pointedStage.delayReason">Delay: {{ pointedStage.delayReason }}</span>
         <span v-if="pointedStage.holdReason">On hold: {{ pointedStage.holdReason }}</span>
+        <span v-if="waitText(pointedStage, today, holidays)">{{ waitText(pointedStage, today, holidays) }}</span>
       </div>
     </Teleport>
   </div>

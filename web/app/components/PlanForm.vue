@@ -43,6 +43,9 @@ function addStage() {
 }
 
 function removeStage(key: string) {
+  const { name = '', materials } = savedStage(key) ?? {}
+  const count = materials?.items.length ?? 0
+  if (count > 0 && !window.confirm(`Remove ${name}? Its list of materials (${count}) will be deleted too.`)) return
   plan.value.stages = plan.value.stages.filter(stage => stage.key !== key)
 }
 

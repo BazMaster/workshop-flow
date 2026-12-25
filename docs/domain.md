@@ -21,6 +21,7 @@ Workshop Flow keeps one chain per order. A late stage moves everything that depe
 | **Baseline** | The forecast saved once, when the stage is added. Later edits and delays never change it, so it shows how far a stage has moved |
 | **Delay** | Extra working days added to a stage in progress, always with a reason |
 | **Hold** | "Cannot start before this date", set for a stage that has not started, always with a reason |
+| **Material** | A thing that a stage needs before it can start: a name, and maybe a quantity and a day on which it is expected |
 | **Closed day** | A day when the workshop does not work: Saturday, Sunday, or a day that a manager closed on the "Closed days" page |
 
 ## People
@@ -70,7 +71,7 @@ A stage takes whole working days. A one-day stage starts and finishes on the sam
 |---|---|---|
 | Done | Real start | Real finish |
 | In progress | Real start | Start + duration + delay, but not earlier than today |
-| To do | The latest of: order start, "not before", hold, the working day after the last dependency finishes, today | Start + duration |
+| To do | The latest of: order start, "not before", hold, the last delivery of its materials, the working day after the last dependency finishes, today | Start + duration |
 
 - A calculated day never lands on a closed day: it moves to the next working day.
 - A real day may be a closed day. Work started on Saturday counts its duration from Monday. If it is finished on Saturday, that date stands and the next stage starts on Monday.
@@ -96,6 +97,30 @@ Order starts Monday 2 March 2026. Due date: Wednesday 11 March. On Wednesday 4 M
 
 Forecast: Tuesday 10 March becomes Thursday 12 March, one working day late. Sign lettering does not move, because it does not depend on Cutting.
 
+## Materials
+
+"The hinges come on Monday" is a reason for a late order like any other. A stage has a list of what it needs, when it comes and whether it is here. This is a separate module: with `WORKSHOP_MATERIALS=false` its pages and addresses are gone and the dates ignore it, but its data stays.
+
+| State | When |
+|---|---|
+| No date | Nobody knows yet when it comes |
+| Expected | It comes today or later |
+| Late | The day has passed and nobody has marked it |
+| Arrived | Somebody marked it: who and when is kept |
+
+- **The date** is the first day on which the material can be used. While it has not arrived, the stage starts no earlier than that day, or on the next working day if the workshop is closed.
+- **Without a date** nothing is invented: the forecast uses what is known and is marked "Not confirmed".
+- **A late material** moves the stage with today, every day, until somebody marks it or sets a new date.
+- **Work that has started** is not moved by materials any more.
+- **Starting is never forbidden.** The person sees what is not marked and chooses "Everything is here, start" or "Start without this". The history keeps what was missing.
+- "Arrived" can be taken back. Then the old date counts again.
+- The date is a fact about the material. It is not written into "not before" or the hold; the latest of all of them is used.
+- One delivery for several orders is marked in all of them or in none. If one order has changed in the meantime, the answer names it.
+- The list of a done stage is locked, except for "arrived". If a stage is removed from the plan, its list goes with it, after a question.
+- A pasted list is only read, never guessed: "Bolt M8x40 100" is a question until a person says that 100 is the quantity.
+
+In the example above, hinges for Assembly that come on Friday 13 March move Assembly and the finish to that day. Nothing else moves.
+
 ## Files
 
 A file belongs to an order: a drawing, a cutting file, a photo of the place. A changed drawing is uploaded as a new version of the same file. Old versions stay available, and the newest one is marked. "Newest" does not mean "approved by the customer".
@@ -116,4 +141,5 @@ Each order has a version number that grows with every change. A change must name
 - **Drying longer than a night or a weekend.** Shorter drying is already covered, because the next stage starts on the next working day. For longer drying add a stage.
 - **Fixed appointments.** "Not before" does not reserve a day: a late stage can still push an installation past it.
 - **People.** Work goes to a team, not to a named person.
-- Stock, prices and invoices.
+- **Stock.** A material is a line of a stage: there is no catalogue, no "how many are left" and no reservation.
+- Prices, invoices and suppliers.

@@ -36,6 +36,8 @@ final class SessionController
                 'today' => $this->workshop->today()->toString(),
                 'holidays' => array_map(fn (Day $day) => $day->toString(), $this->closedDays->all()),
             ],
+            // Parts of the program that can be turned off. The pages hide what is off.
+            'modules' => ['materials' => config()->boolean('workshop.materials')],
             'realtime' => $person === null ? null : ['key' => config('broadcasting.connections.reverb.key')],
             'upload' => [
                 'maxBytes' => config('workshop.files.max_bytes'),

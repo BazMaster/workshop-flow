@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class StageWork
 {
-    public function __construct(private ChangeOrder $changeOrder, private Workshop $workshop) {}
+    public function __construct(private ChangeOrder $changeOrder, private Forecast $forecast, private Workshop $workshop) {}
 
     public function start(Stage $stage, Person $person, int $seenVersion): Order
     {
@@ -30,6 +30,13 @@ final readonly class StageWork
             $changes = $stage->hold_until === null ? [] : [
                 new Change('holdUntil', $stage->name, $stage->hold_until->toString(), null),
             ];
+
+            // It is allowed: things arrive without a note. But the history says what was not there.
+            $missing = $this->forecast->waitOf($stage)->missing;
+
+            if ($missing !== []) {
+                $changes[] = new Change('startedWithout', $stage->name, null, implode(', ', $missing));
+            }
 
             $stage->started_on = $this->workshop->today();
             $stage->hold_until = null;

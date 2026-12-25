@@ -14,6 +14,10 @@ The server checks every rule. The interface hides what a person cannot do, but t
 | Correct the real start and finish of a stage | yes | no | no |
 | See the closed days and who changed them | yes | yes | yes |
 | Close or open a day | yes | no | no |
+| See materials and deliveries | yes | yes | yes |
+| Add, change or remove a material | yes | until the stage starts | no |
+| Set the day of a delivery | yes | no | no |
+| Mark a material as arrived, or take it back | yes | yes | `shop` stages |
 | Download files | yes | yes | yes |
 | Upload a file or a new version | yes | yes | no |
 

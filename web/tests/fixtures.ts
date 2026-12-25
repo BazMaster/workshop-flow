@@ -1,4 +1,4 @@
-import type { Conflict, HistoryEntry, Order, Session, Stage } from '~/types/api'
+import type { Conflict, HistoryEntry, Material, Order, Session, Stage, StageMaterials } from '~/types/api'
 
 /**
  * The example from docs/domain.md, as the server would send it on Wednesday 4 March 2026.
@@ -23,7 +23,7 @@ export function exampleOrder(overrides: Partial<Order> = {}): Order {
     id: 1, number: 'WF-1001', title: 'Oak counter with sign', customer: 'Juniper Bakery',
     customerContact: 'Nora Finch, 14 Mill Lane', internalNote: 'Prefers calls in the morning',
     startDate: '2026-03-02', dueDate: '2026-03-11', state: 'active', cancelReason: null, version: 4,
-    forecast: { finish: '2026-03-10', lateDays: 0 },
+    forecast: { finish: '2026-03-10', lateDays: 0 }, forecastConfirmed: true,
     stages: [
       stage({
         id: 11, name: 'Drawing', team: 'design', status: 'done', durationDays: 2,
@@ -54,6 +54,25 @@ export function exampleOrder(overrides: Partial<Order> = {}): Order {
     files: [],
     can: { edit: true, cancel: true, restore: false, upload: true },
     ...overrides,
+  }
+}
+
+export function material(overrides: Partial<Material> = {}): Material {
+  return {
+    id: 71, name: 'Hinges', quantity: '24', unit: 'pcs', expectedOn: null, arrivedOn: null, arrivedBy: null, state: 'no_date',
+    ...overrides,
+  }
+}
+
+/** The example with materials for one stage. The dates of the stages stay as they are. */
+export function orderWith(stageId: number, items: Material[], overrides: Partial<Order> = {}, can: Partial<StageMaterials['can']> = {}): Order {
+  const order = exampleOrder(overrides)
+  return {
+    ...order,
+    stages: order.stages.map(item => ({
+      ...item,
+      materials: { items: item.id === stageId ? items : [], can: { change: true, setDate: true, arrive: true, ...can } },
+    })),
   }
 }
 
@@ -88,6 +107,7 @@ export function session(role: 'manager' | 'designer' | 'worker' = 'manager'): Se
     user: { id: 1, name: 'Mia Hart', role },
     demoMode: true,
     workshop: { name: 'Alder & Finch Workshop', timeZone: 'UTC', today: TODAY, holidays: ['2026-04-03'] },
+    modules: { materials: true },
     realtime: null,
     upload: { maxBytes: 1_000_000, extensions: ['pdf', 'png'] },
   }

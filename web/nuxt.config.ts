@@ -5,6 +5,8 @@ const apiTarget = process.env.NUXT_DEV_API_TARGET ?? 'http://localhost:8150'
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint'],
   ssr: false,
+  // Components of a module are in a folder of their own, but have no prefix: <StageMaterials>, as all others.
+  components: [{ path: '~/components', pathPrefix: false }],
   devtools: { enabled: false },
   app: {
     head: {

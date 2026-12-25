@@ -27,6 +27,12 @@ async function leave() {
       <NuxtLink to="/shop">
         Team work
       </NuxtLink>
+      <NuxtLink
+        v-if="session?.modules.materials"
+        to="/deliveries"
+      >
+        Deliveries
+      </NuxtLink>
       <NuxtLink to="/closed-days">
         Closed days
       </NuxtLink>

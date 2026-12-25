@@ -98,7 +98,8 @@ class Stage extends Model
         return $this->dependencies->first(fn (Stage $stage) => $stage->status() !== StageStatus::Done);
     }
 
-    public function toPlan(): StagePlan
+    /** @param  Day|null  $waitsUntil  the day from which everything the stage needs is there */
+    public function toPlan(?Day $waitsUntil = null): StagePlan
     {
         return new StagePlan(
             key: $this->id,
@@ -106,7 +107,7 @@ class Stage extends Model
             durationDays: $this->duration_days,
             dependsOn: array_values($this->dependencies->map(fn (Stage $stage) => $stage->id)->all()),
             delayDays: $this->delay_days,
-            notBefore: $this->not_before,
+            notBefore: $waitsUntil === null ? $this->not_before : Day::latest($waitsUntil, $this->not_before),
             holdUntil: $this->hold_until,
             startedOn: $this->started_on,
             finishedOn: $this->finished_on,
