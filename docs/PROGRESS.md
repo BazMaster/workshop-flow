@@ -2,7 +2,7 @@
 
 State on 2026-12-25.
 
-## Ready for v0.3.0, not released
+## Done and verified in v0.3.0
 
 Materials and deliveries ([decision 8](decisions/008-orders-do-not-know-materials.md)). Checked in a clean clone:
 
@@ -10,9 +10,13 @@ Materials and deliveries ([decision 8](decisions/008-orders-do-not-know-material
 - Web: 199 tests, types and ESLint are clean.
 - End to end in Chromium, Firefox and WebKit: 15 scenarios with the module, 12 without it.
 - Deliberate breaks were each caught: a delivery date is ignored, a missing date is ignored, orders of one delivery change separately, locks in any order, a worker marks a material of another team.
-- **Update from v0.2.0** with the demo data: 8 orders, their forecasts and 48 lines of history are identical before, after, after going back and after updating again. Going back after materials were used was not tried: v0.2.0 does not know the new words in the history, so the README asks to use the backup.
+- **Update from v0.2.0** with the demo data: 8 orders, their forecasts and 48 lines of history are identical before, after, after going back and after updating again.
+- **The steps of the README** were tried with the demo data, from v0.2.0 and straight from v0.1.0 with two holidays in `.env`: orders, forecasts and history are identical after the update. Then a material was added and the copy put back: the old version shows exactly what it showed before.
+- Clean install from an archive on empty volumes. The scenarios pass against it in three browsers. When three browsers ran at the same time on one computer, four scenarios failed; one after another they pass.
 
-Not done: an independent review, a new GIF and screenshot for the README, real phones.
+Not done: an independent review, real phones.
+
+Known since v0.2.0: if the page is left within a few milliseconds after typing in the search field, "Back" shows the search without its last letters. A person is slower than that; an overloaded computer is not.
 
 ## Done and verified in v0.2.0
 
@@ -34,4 +38,4 @@ Not done: an independent review, a new GIF and screenshot for the README, real p
 
 ## Next
 
-Next: review and release v0.3.0, then the open issues and [ROADMAP.md](ROADMAP.md).
+Next: show v0.3.0 to one or two real workshops, then the open issues and [ROADMAP.md](ROADMAP.md).
