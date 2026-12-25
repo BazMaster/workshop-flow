@@ -25,6 +25,13 @@ Sign-in uses a session cookie. Requests that change something also send the `X-X
 | `GET /api/closed-days` | | `{ data: ClosedDays }` |
 | `POST /api/closed-days` | `from`, `to` (at most 62 days), `name?` | 201, `{ data: ClosedDays }` |
 | `DELETE /api/closed-days/{day}` | | `{ data: ClosedDays }`; 404 if the day is not in the list |
+| `GET /api/material-names` | | `{ data: string[] }`, the names used most recently |
+| `POST /api/stages/{id}/materials` | `version`, `items` (1-50 of `name`, `quantity?`, `unit?`) | 201, `{ data: Order }` |
+| `PUT /api/materials/{id}` | `version`, `name`, `quantity`, `unit` | `{ data: Order }` |
+| `DELETE /api/materials/{id}?version=4` | | `{ data: Order }` |
+| `PUT /api/materials/expected` | `orders`, `expectedOn` (date or null) | `{ data: Order[] }` |
+| `POST /api/materials/expected/preview` | `materials` (ids), `expectedOn` | the finish of each order before and after; saves nothing |
+| `PUT /api/materials/arrived` | `orders`, `arrived` (true or false) | `{ data: Order[] }` |
 | `GET /api/orders/{id}/history` | | `{ data: HistoryEntry[] }`, newest first |
 | `POST /api/orders/{id}/files` | form: `version`, `file`, `name?` | 201, `{ data: Order }` |
 | `POST /api/files/{id}/versions` | form: `version`, `file` | 201, `{ data: Order }` |
@@ -38,6 +45,10 @@ The TypeScript source is [`web/app/types/api.ts`](../web/app/types/api.ts).
 A `Plan` is the whole order form: `title`, `customer`, `customerContact`, `internalNote`, `startDate`, `dueDate`, `stages[]`. Each stage has a `key`, `name`, `team`, `durationDays`, `notBefore` and `dependsOn` (a list of keys). The key of an existing stage is its id as a string; a new stage has any other key, for example `new-1`. Stages missing from the list are removed.
 
 `ClosedDays` has `days` (all of them, the earliest first), `changes` (the last 50, newest first) and `can.edit`.
+
+`Order.forecastConfirmed` is false when a stage that has not started waits for a material without a date.
+
+**Materials** exist only when `Session.modules.materials` is true; otherwise their addresses answer 404 and stages have no `materials`. A quantity is text, for example `"2.5"`: above zero, at most 7 digits before the point and 3 after it. In the two group requests `orders` is a list of `{ id, version, materials: [ids] }`, at most 200 materials in all. All orders change or none; a 409 has the first order that did not fit.
 
 ## Errors
 

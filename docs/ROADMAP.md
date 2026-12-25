@@ -3,8 +3,9 @@
 v0.2.0 is still a prototype: no real workshop has used it yet. The order below is a guess; feedback from real workshops decides.
 
 Done in 0.2.0: corrected real dates, the "Closed days" page.
+Ready for 0.3.0, not released yet: materials and deliveries of a stage.
 
-## 0.3: daily use
+## 0.4: daily use
 
 - Order templates: "shop counter" with its usual stages.
 - Workers upload photos, for example of damage.
@@ -24,8 +25,9 @@ Done in 0.2.0: corrected real dates, the "Closed days" page.
 
 - Are whole days enough, or are half days needed?
 - Should stages overlap?
+- Materials: is a list per stage enough? Does anybody miss half a delivery ("12 of 24 came")?
 - Does the customer need a read-only page with the date?
 
 ## Not planned
 
-Inventory, accounting, several companies in one database, a mobile app, a Windows program.
+Inventory (stock, reservations, a catalogue of items), prices, a list of suppliers, accounting, several companies in one database, a mobile app, a Windows program.

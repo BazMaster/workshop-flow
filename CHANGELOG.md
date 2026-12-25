@@ -2,6 +2,20 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- **Materials.** Every stage can have a list of what it needs. Type it line by line or paste a whole list; a doubtful number is a question, not a guess.
+- **Delivery dates move the forecast.** A stage does not start before its materials come. The new finish is shown before the date is saved, and the reason stands next to the dates: "Waits for Hinges until Mon 9 Mar". A material without a date marks the forecast as not confirmed.
+- **Deliveries** page: what is late, without a date, expected today, this week and later, for all active orders. Mark one delivery for several orders at once, or copy the list for a letter to a supplier.
+- Workers mark what has arrived on the phone, with "Undo". Starting without a material is allowed and is kept in the history.
+- `WORKSHOP_MATERIALS=false` turns all this off. The data stays.
+
+### Changed
+
+- The API has `forecastConfirmed` in an order and `modules` in the session.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

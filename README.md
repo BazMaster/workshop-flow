@@ -25,6 +25,8 @@ Open <http://localhost:8150> and enter as a manager, a designer or a worker. The
 3. Open the order and read its history: who, when, why, and how the forecast changed.
 4. Open *Change the plan* of one order in two windows, change something different in each, and save both. The second one is stopped, sees what the first one changed, and decides which value to keep. Nothing is overwritten silently.
 
+5. Open *Oak shop counter*, then *Materials* in the line of *Assembly*, and press *Change the date* and choose a day two weeks from now. You see the new finish before you save it: the order becomes late. The board in the other window moves too. *Deliveries* in the menu shows what all orders wait for.
+
 To stop: `docker compose down`. To delete the data too: `docker compose down -v`.
 
 ## What it does
@@ -34,6 +36,7 @@ To stop: `docker compose down`. To delete the data too: `docker compose down -v`
 - **A phone screen for the shop** with large buttons: Start, Finish, Report a delay.
 - **Three roles**, checked on the server for every action and every live channel.
 - **Files with versions.** Old drawings stay, the newest one is marked.
+- **Materials and deliveries.** What a stage needs and when it comes. A delivery on Monday moves the stage and the finish; a late one keeps moving them until somebody marks it. This module can be turned off.
 - **Corrections.** Somebody forgot to tap "Start"? A manager sets the real day, and the dates move.
 - **A screen for closed days:** holidays, a summer break, stocktaking. All orders move at once.
 - **History** of every change. The database refuses to edit it.
@@ -67,6 +70,7 @@ This is a prototype.
 - People are added with a command, not on a screen.
 - Tested in Chromium, Firefox and WebKit (the engine of Safari), but not on real phones.
 - Work goes to a team, not to a person.
+- Materials are lists of stages, not a stock: no catalogue, no "how many are left", no partly arrived deliveries. The program sends nothing to suppliers.
 - Uploads are not scanned for viruses.
 - One workshop per installation, English only.
 - It has not been used in a real workshop yet and has had no outside security review.
@@ -87,6 +91,12 @@ docker compose exec app with-secrets.sh php artisan person:add "Your Name" you@e
 ```
 
 4. Sign in and open *Closed days*: add the holidays of this year.
+
+### Update from v0.2
+
+This version is not released yet. The update adds one empty table; orders, dates and history stay as they are. Make the same copy as below first. To go back, use that copy: v0.2.0 cannot read a history that already has materials in it.
+
+If you do not need materials, set `WORKSHOP_MATERIALS=false` in `.env`.
 
 ### Update from v0.1
 
