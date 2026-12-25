@@ -8,6 +8,8 @@ const PATHS = {
   down: 'M8 3v9.5M4 8.5l4 4 4-4',
   close: 'M4 4l8 8M12 4l-8 8',
   file: 'M4 1.8h5l3 3v9.4H4zM9 1.8v3h3',
+  question: 'M5.4 5.6a2.6 2.6 0 115 .9c-.4 1-2.4 1.4-2.4 3M8 12.8v.2',
+  box: 'M2.2 5l5.8-3 5.8 3v6L8 14l-5.8-3zM2.2 5L8 8l5.8-3M8 8v6',
   lock: 'M4 7.2h8v6.3H4zM5.6 7V5a2.4 2.4 0 014.8 0v2',
 } as const
 

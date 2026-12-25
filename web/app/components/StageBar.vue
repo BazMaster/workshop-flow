@@ -2,6 +2,7 @@
 import type { Order } from '~/types/api'
 import { addDays, formatDayLong, formatSpan } from '~/utils/calendar'
 import { countDays, LOOK_LABELS, movedText, stageLook, TEAM_LABELS } from '~/utils/labels'
+import { waitText } from '~/utils/materials'
 import { DAY_WIDTH, LANE_HEIGHT, drawnBox, movableDay, nameFitsInside, proposalFor, type Axis, type DatedStage, type StageProposal } from '~/utils/timeline'
 
 const props = defineProps<{
@@ -20,6 +21,8 @@ const emit = defineEmits<{
   point: [bar: HTMLElement]
   leave: []
 }>()
+
+const { today } = useWorkshop()
 
 const GAP = 1.5
 const CLICK_TOLERANCE = 4
@@ -57,6 +60,7 @@ const description = computed(() => [
   LOOK_LABELS[look.value].toLowerCase(),
   formatSpan(props.stage.start, props.stage.finish),
   movedText(props.stage.movedDays),
+  waitText(props.stage, today.value, props.holidays)?.toLowerCase(),
 ].filter(Boolean).join(', '))
 
 let pressedAt: number | null = null

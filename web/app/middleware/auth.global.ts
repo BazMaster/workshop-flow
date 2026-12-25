@@ -10,5 +10,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return to.path === '/sign-in' ? undefined : navigateTo({ path: '/sign-in', query: { next: to.fullPath } })
   }
   if (to.path === '/sign-in') return navigateTo(homeOf(user.value.role))
+  if (to.meta.needsMaterials && !session.value?.modules.materials) return navigateTo('/')
   if (to.meta.managersOnly && user.value.role !== 'manager') return navigateTo('/')
 })

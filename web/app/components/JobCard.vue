@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { HistoryEntry, Order, Stage } from '~/types/api'
+import type { ApiResult } from '~/utils/apiClient'
 import { formatDay, formatDayLong } from '~/utils/calendar'
 import { downloadUrl } from '~/utils/files'
 import { movedText } from '~/utils/labels'
+import { missingOf } from '~/utils/materials'
 import { newestFiles } from '~/utils/orders'
 
 /** One stage on the team screen, with large buttons for people who stand at a machine. */
@@ -10,7 +12,10 @@ const props = defineProps<{ order: Order, stage: Stage }>()
 const emit = defineEmits<{ report: [form: 'delay' | 'hold'] }>()
 
 const actions = useStageActions()
+const materials = useMaterials()
 const busy = ref(false)
+/** True while the person decides what to do about materials that are not marked as arrived. */
+const choosing = ref(false)
 const problem = ref<string | null>(null)
 const changes = ref<HistoryEntry[] | null>(null)
 
@@ -19,12 +24,18 @@ const waitsFor = computed(() => props.order.stages
   .filter(stage => props.stage.dependsOn.includes(stage.id) && stage.status !== 'done')
   .map(stage => stage.name))
 
-async function run(action: 'start' | 'finish') {
+function start() {
+  if (missingOf(props.stage).length > 0) choosing.value = true
+  else void run(actions.start(props.order, props.stage, props.order.version))
+}
+
+async function run(request: Promise<ApiResult<unknown>>) {
   busy.value = true
   problem.value = null
   changes.value = null
-  const result = await actions[action](props.order, props.stage, props.order.version)
+  const result = await request
   busy.value = false
+  choosing.value = false
   if (result.ok) return
   if (result.kind === 'conflict') changes.value = result.conflict.changes
   else problem.value = result.message
@@ -69,6 +80,12 @@ async function run(action: 'start' | 'finish') {
       Waits for {{ waitsFor.join(', ') }}
     </p>
 
+    <StageMaterials
+      :order="order"
+      :stage="stage"
+      large
+    />
+
     <ul
       v-if="files.length > 0"
       class="files"
@@ -97,8 +114,16 @@ async function run(action: 'start' | 'finish') {
       {{ problem }}
     </p>
 
+    <StartChoice
+      v-if="choosing && stage.can.start"
+      :stage="stage"
+      :busy="busy"
+      @all="run(materials.arriveAndStart(order, stage, order.version))"
+      @without="run(actions.start(order, stage, order.version))"
+      @cancel="choosing = false"
+    />
     <div
-      v-if="stage.can.start || stage.can.finish || stage.can.delay || stage.can.hold"
+      v-else-if="stage.can.start || stage.can.finish || stage.can.delay || stage.can.hold"
       class="buttons"
     >
       <button
@@ -106,7 +131,7 @@ async function run(action: 'start' | 'finish') {
         class="button large primary"
         type="button"
         :disabled="busy"
-        @click="run('start')"
+        @click="start"
       >
         Start<span class="visually-hidden"> {{ stage.name }}, {{ order.number }}</span>
       </button>
@@ -115,7 +140,7 @@ async function run(action: 'start' | 'finish') {
         class="button large primary"
         type="button"
         :disabled="busy"
-        @click="run('finish')"
+        @click="run(actions.finish(order, stage, order.version))"
       >
         Finish<span class="visually-hidden"> {{ stage.name }}, {{ order.number }}</span>
       </button>

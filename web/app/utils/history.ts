@@ -31,6 +31,8 @@ const FIELD_LABELS: Record<string, string> = {
   status: 'Status',
   state: 'State',
   position: 'Position',
+  expectedOn: 'Expected on',
+  arrivedOn: 'Arrived on',
 }
 
 const DAY_COUNT_FIELDS = ['durationDays', 'delayDays']
@@ -63,6 +65,18 @@ export function describeChange(change: HistoryChange): string {
   if (change.field === 'stage' && !change.hidden) {
     return change.from === null ? `Stage added: ${change.to}` : `Stage removed: ${change.from}`
   }
+  if (change.field === 'material') {
+    const where = change.stage ? `${change.stage}: ` : ''
+    if (change.from === null) return `${where}${change.to}`
+    return change.to === null ? `${where}${change.from}` : `${where}${change.from} → ${change.to}`
+  }
+  if (change.field === 'startedWithout') return `Not there yet: ${change.to}`
+  if (change.item) {
+    const label = [change.stage, change.item].filter(Boolean).join(', ')
+    // "Hinges: Mon 9 Mar → empty" would be a riddle.
+    const day = (value: string | number | null) => value === null ? 'no date' : formatValue(change.field, value)
+    return change.field === 'expectedOn' ? `${label}: ${day(change.from)} → ${day(change.to)}` : label
+  }
   const label = change.stage ? `${change.stage}, ${fieldLabel(change.field).toLowerCase()}` : fieldLabel(change.field)
   if (change.hidden) return `${label}: changed (hidden for your role)`
   return `${label}: ${formatValue(change.field, change.from)} → ${formatValue(change.field, change.to)}`
@@ -86,6 +100,14 @@ function describeAction(entry: HistoryEntry): string {
       ? `removed the hold from ${stage}`
       : `put ${stage} on hold`
     case 'stage.dates_corrected': return `corrected the dates of ${stage}`
+    case 'materials.added': return `added materials to ${stage}`
+    case 'materials.changed': return `changed a material of ${stage}`
+    case 'materials.expected': return entry.changes.every(change => change.to === null)
+      ? 'removed the delivery date'
+      : 'set the delivery date'
+    case 'materials.arrived': return 'marked as arrived'
+    case 'materials.arrival_undone': return 'took back “arrived”'
+    case 'materials.removed': return `removed a material from ${stage}`
     case 'file.added': return 'added a file'
     case 'file.version_added': return 'added a new version of a file'
   }
@@ -99,7 +121,7 @@ export function describeEntry(entry: HistoryEntry): HistoryText {
     details: entry.action === 'order.created'
       ? []
       : entry.changes
-          .map(change => change.stage === entry.stage ? { ...change, stage: null } : change)
+          .map(change => change.stage === entry.stage && !change.item ? { ...change, stage: null } : change)
           .map(describeChange),
     reason: entry.reason,
     forecast: before === after

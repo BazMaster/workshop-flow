@@ -27,6 +27,8 @@ export interface Session {
     /** Closed days from the "Closed days" page. Saturday and Sunday are always closed. */
     holidays: Day[]
   }
+  /** Parts of the program that can be turned off. */
+  modules: { materials: boolean }
   /** Null when nobody is signed in. */
   realtime: { key: string } | null
   upload: { maxBytes: number, extensions: string[] }
@@ -56,6 +58,30 @@ export interface Stage {
   movedDays: number
   /** What the signed-in person may do right now, by role and by state. */
   can: { start: boolean, finish: boolean, delay: boolean, hold: boolean, stepBack: boolean, correctDates: boolean }
+  /** Missing when the materials module is off. */
+  materials?: StageMaterials
+}
+
+/** Calculated by the server from the dates and today. */
+export type MaterialState = 'no_date' | 'expected' | 'late' | 'arrived'
+
+/** One thing that a stage needs before it can start. */
+export interface Material {
+  id: number
+  name: string
+  /** A decimal number as text, for example "2.5". */
+  quantity: string | null
+  unit: string | null
+  /** The first day on which it can be used. */
+  expectedOn: Day | null
+  arrivedOn: Day | null
+  arrivedBy: string | null
+  state: MaterialState
+}
+
+export interface StageMaterials {
+  items: Material[]
+  can: { change: boolean, setDate: boolean, arrive: boolean }
 }
 
 export interface FileVersion {
@@ -89,6 +115,8 @@ export interface Order {
   version: number
   /** Null in a cancelled order. lateDays is 0 when the order is on time. */
   forecast: { finish: Day, lateDays: number } | null
+  /** False when a stage that has not started waits for a material without a date. */
+  forecastConfirmed: boolean
   /** In plan order. */
   stages: Stage[]
   files: OrderFile[]
@@ -126,6 +154,12 @@ export type HistoryAction =
   | 'stage.delayed'
   | 'stage.held'
   | 'stage.dates_corrected'
+  | 'materials.added'
+  | 'materials.changed'
+  | 'materials.expected'
+  | 'materials.arrived'
+  | 'materials.arrival_undone'
+  | 'materials.removed'
   | 'file.added'
   | 'file.version_added'
 
@@ -134,6 +168,8 @@ export interface HistoryChange {
   field: string
   /** Set when the change belongs to a stage. */
   stage: string | null
+  /** The thing inside the stage that has the field: the name of a material. */
+  item?: string
   from: string | number | null
   to: string | number | null
   /** True when the role may not see the values. Then from and to are null. */
