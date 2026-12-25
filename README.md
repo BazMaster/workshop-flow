@@ -24,8 +24,7 @@ Open <http://localhost:8150> and enter as a manager, a designer or a worker. The
 2. Open a private window next to it and enter as worker. Report a delay there and watch the first window.
 3. Open the order and read its history: who, when, why, and how the forecast changed.
 4. Open *Change the plan* of one order in two windows, change something different in each, and save both. The second one is stopped, sees what the first one changed, and decides which value to keep. Nothing is overwritten silently.
-
-5. Open *Oak shop counter*, then *Materials* in the line of *Assembly*, and press *Change the date* and choose a day two weeks from now. You see the new finish before you save it: the order becomes late. The board in the other window moves too. *Deliveries* in the menu shows what all orders wait for.
+5. Open *Oak shop counter*, then *Materials* under *Assembly*. Press *Change the date* and choose a day two weeks from now. You see the new finish before you save it: the order becomes late. The board in the other window moves too. *Deliveries* in the menu shows what all orders wait for.
 
 To stop: `docker compose down`. To delete the data too: `docker compose down -v`.
 
@@ -43,6 +42,8 @@ To stop: `docker compose down`. To delete the data too: `docker compose down -v`
 - **Conflicts instead of lost work** when two people change one order.
 
 ![The board of orders](docs/media/board.png)
+
+![Deliveries: one late, one without a date, three expected later](docs/media/deliveries.png)
 
 ## How it works
 
@@ -92,15 +93,9 @@ docker compose exec app with-secrets.sh php artisan person:add "Your Name" you@e
 
 4. Sign in and open *Closed days*: add the holidays of this year.
 
-### Update from v0.2
+### Update from v0.2 or v0.1
 
-This version is not released yet. The update adds one empty table; orders, dates and history stay as they are. Make the same copy as below first. To go back, use that copy: v0.2.0 cannot read a history that already has materials in it.
-
-If you do not need materials, set `WORKSHOP_MATERIALS=false` in `.env`.
-
-### Update from v0.1
-
-Orders, files and history stay. Make a copy first, outside the project folder: the database, then the uploaded files with the generated secrets.
+Orders, dates, files and history stay. Make a copy first, outside the project folder: the database, then the uploaded files with the generated secrets.
 
 ```sh
 docker compose exec db pg_dump -U workshop -f /tmp/before-update.sql workshop
@@ -111,16 +106,18 @@ docker compose cp app:/data ../before-update-data
 The last lines of `before-update.sql` must say "PostgreSQL database dump complete". Then take the new version and start it:
 
 ```sh
-git fetch --tags && git checkout v0.2.0
+git fetch --tags && git checkout v0.3.0
 docker compose up --build --wait
 ```
 
-Keep `WORKSHOP_HOLIDAYS` in `.env` for this start: its days move to the *Closed days* page. After that the setting does nothing and you can delete it. If it has a wrong day, the start stops and `docker compose logs setup` names it.
+If you do not need materials, set `WORKSHOP_MATERIALS=false` in `.env`.
 
-To go back, put the old database in place of the new one. **Everything entered since the update is lost**, so check first that `../before-update.sql` is complete. Put `WORKSHOP_HOLIDAYS` back in `.env` if you deleted it.
+**From v0.1 only:** keep `WORKSHOP_HOLIDAYS` in `.env` for this start: its days move to the *Closed days* page. After that the setting does nothing and you can delete it. If it has a wrong day, the start stops and `docker compose logs setup` names it.
+
+To go back, put the old database in place of the new one. **Everything entered since the update is lost**, so check first that `../before-update.sql` is complete. An older version cannot read a history that has materials in it, so do not skip the old database. If you came from v0.1, write `v0.1.0` below, and put `WORKSHOP_HOLIDAYS` back in `.env` if you deleted it.
 
 ```sh
-git checkout v0.1.0
+git checkout v0.2.0
 docker compose down
 docker volume rm workshop-flow_db
 docker compose up --wait db

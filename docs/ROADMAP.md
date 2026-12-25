@@ -1,9 +1,9 @@
 # Roadmap
 
-v0.2.0 is still a prototype: no real workshop has used it yet. The order below is a guess; feedback from real workshops decides.
+v0.3.0 is still a prototype: no real workshop has used it yet. The order below is a guess; feedback from real workshops decides.
 
 Done in 0.2.0: corrected real dates, the "Closed days" page.
-Ready for 0.3.0, not released yet: materials and deliveries of a stage.
+Done in 0.3.0: materials and deliveries of a stage.
 
 ## 0.4: daily use
 

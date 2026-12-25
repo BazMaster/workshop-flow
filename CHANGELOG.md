@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-25
 
 ### Added
 
@@ -51,5 +51,6 @@ The first prototype.
 - Live updates in all open windows, and a clear conflict when two people change the same order.
 - Demo mode with one-click sign-in and invented orders.
 
+[0.3.0]: https://github.com/BazMaster/workshop-flow/releases/tag/v0.3.0
 [0.2.0]: https://github.com/BazMaster/workshop-flow/releases/tag/v0.2.0
 [0.1.0]: https://github.com/BazMaster/workshop-flow/releases/tag/v0.1.0
